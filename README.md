@@ -2,7 +2,7 @@
      @license MIT (see LICENSE at the repository root) -->
 
 <p align="center">
-	<img src="docs/banner.svg" alt="luna-ui-kit">
+	<img src="https://github.com/Belikhun/luna-ui-kit/raw/main/docs/banner.svg" alt="luna-ui-kit">
 </p>
 
 <p align="center">
@@ -25,7 +25,7 @@ Import from the barrel, or a deep path such as `@belikhun/luna-ui-kit/components
 
 ### Buttons
 
-<img src="docs/readme/buttons.webp" alt="Button variants, colours and states" width="100%">
+<img src="https://github.com/Belikhun/luna-ui-kit/raw/main/docs/readme/buttons.webp" alt="Button variants, colours and states" width="100%">
 
 ```svelte
 <Btn variant="primary" icon="plus" onclick={create}>Create</Btn>
@@ -37,7 +37,7 @@ Import from the barrel, or a deep path such as `@belikhun/luna-ui-kit/components
 
 ### Inputs
 
-<img src="docs/readme/inputs.webp" alt="Checkboxes, toggles, slider, search, segmented control and selects" width="100%">
+<img src="https://github.com/Belikhun/luna-ui-kit/raw/main/docs/readme/inputs.webp" alt="Checkboxes, toggles, slider, search, segmented control and selects" width="100%">
 
 ```svelte
 <Checkbox checked={accept} label="Accept" onchange={(checked) => (accept = checked)} />
@@ -47,7 +47,7 @@ Import from the barrel, or a deep path such as `@belikhun/luna-ui-kit/components
 <SegmentedControl options={views} value={view} label="View" onchange={(id) => (view = id)} />
 ```
 
-<img src="docs/readme/select.webp" alt="An open searchable select" width="100%">
+<img src="https://github.com/Belikhun/luna-ui-kit/raw/main/docs/readme/select.webp" alt="An open searchable select" width="100%">
 
 ```svelte
 <Select label="Searchable" bind:value={region} options={regions} searchable />
@@ -56,7 +56,7 @@ Import from the barrel, or a deep path such as `@belikhun/luna-ui-kit/components
 
 ### Menus
 
-<img src="docs/readme/menus.webp" alt="An open dropdown and a context menu" width="100%">
+<img src="https://github.com/Belikhun/luna-ui-kit/raw/main/docs/readme/menus.webp" alt="An open dropdown and a context menu" width="100%">
 
 ```svelte
 <Dropdown label="Actions" items={[
@@ -71,9 +71,9 @@ Import from the barrel, or a deep path such as `@belikhun/luna-ui-kit/components
 
 ### Dialogs
 
-<img src="docs/readme/dialogs.webp" alt="A confirm dialog" width="100%">
+<img src="https://github.com/Belikhun/luna-ui-kit/raw/main/docs/readme/dialogs.webp" alt="A confirm dialog" width="100%">
 
-<img src="docs/readme/wizard.webp" alt="A wizard on its first step" width="100%">
+<img src="https://github.com/Belikhun/luna-ui-kit/raw/main/docs/readme/wizard.webp" alt="A wizard on its first step" width="100%">
 
 ```svelte
 <ConfirmModal bind:open={confirming} title="Delete this item?" lead="It goes for good."
@@ -88,7 +88,7 @@ Import from the barrel, or a deep path such as `@belikhun/luna-ui-kit/components
 
 ### Tables
 
-<img src="docs/readme/table.webp" alt="A resource table with search, filters, status badges and paging" width="100%">
+<img src="https://github.com/Belikhun/luna-ui-kit/raw/main/docs/readme/table.webp" alt="A resource table with search, filters, status badges and paging" width="100%">
 
 ```svelte
 <ResourceTable tableId="items" {columns} {rows} getId={(row) => row.id} {filters} bind:search noun="items">
@@ -102,9 +102,9 @@ Column widths, order and visibility are saved per `tableId`. `DataTable` is the 
 
 ### Status
 
-<img src="docs/readme/status.webp" alt="Status badges in every tone" width="100%">
+<img src="https://github.com/Belikhun/luna-ui-kit/raw/main/docs/readme/status.webp" alt="Status badges in every tone" width="100%">
 
-<img src="docs/readme/bars.webp" alt="Progress bars" width="100%">
+<img src="https://github.com/Belikhun/luna-ui-kit/raw/main/docs/readme/bars.webp" alt="Progress bars" width="100%">
 
 ```svelte
 <StatusBadge state="running" />
@@ -115,7 +115,7 @@ Column widths, order and visibility are saved per `tableId`. `DataTable` is the 
 
 ### Messages
 
-<img src="docs/readme/flash.webp" alt="Inline flash messages" width="100%">
+<img src="https://github.com/Belikhun/luna-ui-kit/raw/main/docs/readme/flash.webp" alt="Inline flash messages" width="100%">
 
 ```svelte
 <Flash kind="warning" dismiss={hide}>A warning message sits inline in a page.</Flash>
@@ -128,9 +128,9 @@ Column widths, order and visibility are saved per `tableId`. `DataTable` is the 
 
 ### Progress
 
-<img src="docs/readme/progress-tree.webp" alt="Two progress trees, one mid-flight and one failed" width="100%">
+<img src="https://github.com/Belikhun/luna-ui-kit/raw/main/docs/readme/progress-tree.webp" alt="Two progress trees, one mid-flight and one failed" width="100%">
 
-<img src="docs/readme/progress-card.webp" alt="A flash card following a deploy" width="100%">
+<img src="https://github.com/Belikhun/luna-ui-kit/raw/main/docs/readme/progress-card.webp" alt="A flash card following a deploy" width="100%">
 
 ```ts
 const root = new ProgressReporter('Deploy');
@@ -149,9 +149,9 @@ card.succeed({ message: 'Deployed web' });
 
 ### Charts
 
-<img src="docs/readme/chart.webp" alt="A time series chart in a panel" width="100%">
+<img src="https://github.com/Belikhun/luna-ui-kit/raw/main/docs/readme/chart.webp" alt="A time series chart in a panel" width="100%">
 
-<img src="docs/readme/calendar.webp" alt="A calendar graph of a year of activity" width="100%">
+<img src="https://github.com/Belikhun/luna-ui-kit/raw/main/docs/readme/calendar.webp" alt="A calendar graph of a year of activity" width="100%">
 
 ```svelte
 <ChartPanel title="Usage">
@@ -165,7 +165,7 @@ card.succeed({ message: 'Deployed web' });
 
 ### Pages
 
-<img src="docs/readme/detail.webp" alt="A page header, tabs and a panel with an info grid" width="100%">
+<img src="https://github.com/Belikhun/luna-ui-kit/raw/main/docs/readme/detail.webp" alt="A page header, tabs and a panel with an info grid" width="100%">
 
 ```svelte
 <PageHeader title="Items" count={12} description="Items in this account." />
@@ -181,7 +181,7 @@ card.succeed({ message: 'Deployed web' });
 
 ### Console frame
 
-<img src="docs/readme/shell.webp" alt="The console frame with side menu, breadcrumbs and status bar" width="100%">
+<img src="https://github.com/Belikhun/luna-ui-kit/raw/main/docs/readme/shell.webp" alt="The console frame with side menu, breadcrumbs and status bar" width="100%">
 
 ```svelte
 <ConsoleShell {nav} active={activeItem(nav, page.url.pathname)} {crumbs} navTitle="Console">
@@ -189,7 +189,7 @@ card.succeed({ message: 'Deployed web' });
 </ConsoleShell>
 ```
 
-The side menu folds down to its icons and stays folded on the next visit. Scrolling areas use `ScrollableContainer` instead of a native `overflow: auto` ([GUIDELINES](GUIDELINES.md), G1a).
+The side menu folds down to its icons and stays folded on the next visit. Scrolling areas use `ScrollableContainer` instead of a native `overflow: auto` ([GUIDELINES](https://github.com/Belikhun/luna-ui-kit/blob/main/GUIDELINES.md), G1a).
 
 ## Strings, theme and icons
 
@@ -209,8 +209,8 @@ Text is set in Albula Pro and the icons are Font Awesome Pro. `<Icon name="circl
 
 ## Development
 
-[`docs/setup.md`](docs/setup.md) · [`docs/development.md`](docs/development.md) · [`docs/testing.md`](docs/testing.md) · [`docs/style.md`](docs/style.md) · [`GUIDELINES.md`](GUIDELINES.md)
+[`docs/setup.md`](https://github.com/Belikhun/luna-ui-kit/blob/main/docs/setup.md) · [`docs/development.md`](https://github.com/Belikhun/luna-ui-kit/blob/main/docs/development.md) · [`docs/testing.md`](https://github.com/Belikhun/luna-ui-kit/blob/main/docs/testing.md) · [`docs/style.md`](https://github.com/Belikhun/luna-ui-kit/blob/main/docs/style.md) · [`GUIDELINES.md`](https://github.com/Belikhun/luna-ui-kit/blob/main/GUIDELINES.md)
 
 ## Licence
 
-MIT, see [`LICENSE`](LICENSE). The fonts under `src/lib/fonts` keep their own licences.
+MIT, see [`LICENSE`](https://github.com/Belikhun/luna-ui-kit/blob/main/LICENSE). The fonts under `src/lib/fonts` keep their own licences.
