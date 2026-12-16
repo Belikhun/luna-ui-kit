@@ -14,6 +14,7 @@
 	import ContextMenu from './ContextMenu.svelte';
 	import Btn from './Btn.svelte';
 	import Select from './Select.svelte';
+	import ScrollableContainer from './ScrollableContainer.svelte';
 	import {
 		type Column,
 		type TableFilterGroup,
@@ -1067,227 +1068,231 @@
 	{/if}
 
 	<div class="wrap" style:max-height={maxHeight} bind:this={wrapEl}>
-		<table
-			bind:this={tableEl}
-			aria-busy={loading}
-			style:table-layout={layoutReady ? 'fixed' : 'auto'}
-			style:width={layoutReady ? `${tableWidth / REM}rem` : '100%'}
-		>
-			<colgroup>
-				{#if selectable !== 'none'}<col style="width: 2.75rem" />{/if}
-				{#if expanded}<col style="width: 2.25rem" />{/if}
-				{#each visibleCols as col (col.id)}
-					<col style:width={colWidth(col)} />
-				{/each}
-				<col style:width={`${slack / REM}rem`} />
-			</colgroup>
-			<thead>
-				<tr>
-					{#if selectable !== 'none'}
-						<th
-							class="sel"
-							class:sticky={stickyCount > 0}
-							style={stickyStyle(0)}
-							bind:this={headCells[0]}
-						>
-							<div class="hcell chk">
-								{#if selectable === 'multi'}
-									<Checkbox
-										checked={allSelected}
-										indeterminate={someSelected}
-										label={t('kit.table.selectAll')}
-										onchange={toggleAll}
-									/>
-								{/if}
-							</div>
-						</th>
-					{/if}
-					{#if expanded}
-						{@const index = selectable !== 'none' ? 1 : 0}
-						<th
-							class="exp"
-							class:sticky={index < stickyCount}
-							style={stickyStyle(index)}
-							bind:this={headCells[index]}
-						>
-							<div class="hcell chk"></div>
-						</th>
-					{/if}
-					{#each visibleCols as col, ci (col.id)}
-						{@const index = ci + lead}
-						<th
-							data-align={col.align ?? 'left'}
-							aria-sort={col.sortable && activeSort === col.id ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
-							class:sticky={index < stickyCount}
-							class:sticky-last={stickyLast && overflowing && ci === visibleCols.length - 1}
-							class:gear-room={gearInHead && ci === visibleCols.length - 1}
-							style={stickyStyle(index)}
-							bind:this={headCells[index]}
-						>
-							<!-- a sortable header is a button; a plain one takes no focus -->
-							<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
-							<div
-								class="hcell"
-								class:sortable={col.sortable}
-								role={col.sortable ? 'button' : undefined}
-								tabindex={col.sortable ? 0 : undefined}
-								onclick={() => toggleSort(col)}
-								onkeydown={(event) => {
-									if (col.sortable && (event.key === 'Enter' || event.key === ' ')) {
-										event.preventDefault();
-										toggleSort(col);
-									}
-								}}
-							>
-								<span class="name">{col.label}</span>
-								{#if col.sortable}
-									{@const on = activeSort === col.id}
-									<span class="sort" class:on class:asc={on && sortDir === 'asc'}>
-										<Icon name="sortDown" size="0.875rem" style={on ? 'solid' : 'light'} />
-									</span>
-								{/if}
-							</div>
-							<span
-								class="rz"
-								class:edge={ci === visibleCols.length - 1}
-								role="separator"
-								aria-label={t('kit.table.resizeColumn')}
-								onpointerdown={(event) => startResize(col.id, event)}
-							>
-								<span class="rzline"></span>
-							</span>
-						</th>
+		<!-- overlay thumbs and an eased wheel; a vertical wheel over a wide table
+		     still scrolls the page (scrollout), Shift+wheel the table -->
+		<ScrollableContainer class="wrap-scroll" scrollout>
+			<table
+				bind:this={tableEl}
+				aria-busy={loading}
+				style:table-layout={layoutReady ? 'fixed' : 'auto'}
+				style:width={layoutReady ? `${tableWidth / REM}rem` : '100%'}
+			>
+				<colgroup>
+					{#if selectable !== 'none'}<col style="width: 2.75rem" />{/if}
+					{#if expanded}<col style="width: 2.25rem" />{/if}
+					{#each visibleCols as col (col.id)}
+						<col style:width={colWidth(col)} />
 					{/each}
-					{#if gearInHead}
-						<!-- nothing else would fill a toolbar row, so the gear sits at the header's end
-						     rather than costing the table a whole empty row above it -->
-						<th class="filler head-gear">
-							<button type="button" class="gear" aria-label={t('kit.table.preferences')} use:tooltip={{ content: t('kit.table.preferences') }} onclick={openPrefs}>
-								<Icon name="gear" size="1rem" style="solid" />
-							</button>
-						</th>
-					{:else}
-						<th class="filler" aria-hidden="true"></th>
-					{/if}
-				</tr>
-			</thead>
-			<tbody>
-				{#if ghosting}
-					{#each ghostRows as ghost (ghost)}
-						<tr class="ghost-row" aria-hidden="true">
-							{#if selectable !== 'none'}
-								<td class="sel">
-									<div class="cell chk"><span class="ghost box"></span></div>
-								</td>
-							{/if}
-							{#if expanded}
-								<td class="exp"><div class="cell chk"></div></td>
-							{/if}
-							{#each visibleCols as col, ci (col.id)}
-								<td data-align={col.align ?? 'left'} class:gear-room={gearInHead && ci === visibleCols.length - 1}>
-									<div class="cell">
-										<span class="ghost" style:width="{ghostWidth(ghost, ci)}%"></span>
-									</div>
-								</td>
-							{/each}
-							<td class="filler"></td>
-						</tr>
-					{/each}
-				{/if}
-				{#each paged as row, i (getId(row))}
-					{@const locked = rowLocked?.(row) ?? false}
-					{@const dim = locked || (rowDim?.(row) ?? false)}
-					{@const isSelected = selected.has(getId(row))}
-					{@const afterSelected = !isSelected && i > 0 && selected.has(getId(paged[i - 1]!))}
-					<tr
-						data-guide={`table.row:${getId(row)}`}
-						data-guide-label={`${getId(row)}`}
-						class:selected={isSelected}
-						class:after-selected={afterSelected}
-						class:dim
-						class:locked
-						class:drop-target={dropRow === getId(row)}
-						draggable={rowDraggable?.(row) ? 'true' : undefined}
-						onclick={(event) => rowClick(row, event)}
-						ondblclick={onRowDblClick ? () => onRowDblClick(row) : undefined}
-						oncontextmenu={(event) => rowContext(row, event)}
-						ondragstart={rowDraggable ? (event) => dragStart(row, event) : undefined}
-						ondragover={rowDropTarget ? (event) => dragOver(row, event) : undefined}
-						ondragleave={rowDropTarget ? () => dragLeave(row) : undefined}
-						ondrop={rowDropTarget ? (event) => drop(row, event) : undefined}
-					>
+					<col style:width={`${slack / REM}rem`} />
+				</colgroup>
+				<thead>
+					<tr>
 						{#if selectable !== 'none'}
-							<td class="sel" class:sticky={stickyCount > 0} style={stickyStyle(0)}>
-								<div class="cell chk">
-									{#if !locked}
-										<!-- a square promises "as many as you like", so a table that
-										     only takes one row wears a radio instead -->
+							<th
+								class="sel"
+								class:sticky={stickyCount > 0}
+								style={stickyStyle(0)}
+								bind:this={headCells[0]}
+							>
+								<div class="hcell chk">
+									{#if selectable === 'multi'}
 										<Checkbox
-											checked={isSelected}
-											shape={selectable === 'single' ? 'radio' : 'check'}
-											label={t('kit.table.selectRow', { id: getId(row) })}
-											onchange={() => toggle(row)}
+											checked={allSelected}
+											indeterminate={someSelected}
+											label={t('kit.table.selectAll')}
+											onchange={toggleAll}
 										/>
 									{/if}
 								</div>
-							</td>
+							</th>
 						{/if}
 						{#if expanded}
 							{@const index = selectable !== 'none' ? 1 : 0}
-							{@const canOpen = expandable?.(row) ?? true}
-							<td class="exp" class:sticky={index < stickyCount} style={stickyStyle(index)}>
-								<div class="cell chk">
-									{#if canOpen}
-										<button
-											type="button"
-											class="expander"
-											class:open={openRows.has(getId(row))}
-											aria-expanded={openRows.has(getId(row))}
-											aria-label={t('kit.table.expandRow')}
-											onclick={(event) => {
-												event.stopPropagation();
-												toggleOpen(row);
-											}}
-										>
-											<Icon name="arrowRight" size="0.75rem" style="solid" />
-										</button>
-									{/if}
-								</div>
-							</td>
+							<th
+								class="exp"
+								class:sticky={index < stickyCount}
+								style={stickyStyle(index)}
+								bind:this={headCells[index]}
+							>
+								<div class="hcell chk"></div>
+							</th>
 						{/if}
 						{#each visibleCols as col, ci (col.id)}
 							{@const index = ci + lead}
-							<td
+							<th
 								data-align={col.align ?? 'left'}
+								aria-sort={col.sortable && activeSort === col.id ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
 								class:sticky={index < stickyCount}
 								class:sticky-last={stickyLast && overflowing && ci === visibleCols.length - 1}
 								class:gear-room={gearInHead && ci === visibleCols.length - 1}
 								style={stickyStyle(index)}
+								bind:this={headCells[index]}
 							>
-								<div class="cell">{#if resourceId && col.id === RESOURCE_ID_COLUMN}<ResourceIdValue value={resourceId(row)} />{:else}{@render cell(row, col.id)}{/if}</div>
-							</td>
-						{/each}
-						<td class="filler"></td>
-					</tr>
-					{#if expanded && openRows.has(getId(row))}
-						<tr class="expansion">
-							<td colspan={visibleCols.length + lead + 1}>
-								<div class="expansion-body" style:max-width={wrapWidth ? `${wrapWidth / REM}rem` : undefined}>
-									{@render expanded(row)}
+								<!-- a sortable header is a button; a plain one takes no focus -->
+								<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
+								<div
+									class="hcell"
+									class:sortable={col.sortable}
+									role={col.sortable ? 'button' : undefined}
+									tabindex={col.sortable ? 0 : undefined}
+									onclick={() => toggleSort(col)}
+									onkeydown={(event) => {
+										if (col.sortable && (event.key === 'Enter' || event.key === ' ')) {
+											event.preventDefault();
+											toggleSort(col);
+										}
+									}}
+								>
+									<span class="name">{col.label}</span>
+									{#if col.sortable}
+										{@const on = activeSort === col.id}
+										<span class="sort" class:on class:asc={on && sortDir === 'asc'}>
+											<Icon name="sortDown" size="0.875rem" style={on ? 'solid' : 'light'} />
+										</span>
+									{/if}
 								</div>
-							</td>
-						</tr>
+								<span
+									class="rz"
+									class:edge={ci === visibleCols.length - 1}
+									role="separator"
+									aria-label={t('kit.table.resizeColumn')}
+									onpointerdown={(event) => startResize(col.id, event)}
+								>
+									<span class="rzline"></span>
+								</span>
+							</th>
+						{/each}
+						{#if gearInHead}
+							<!-- nothing else would fill a toolbar row, so the gear sits at the header's end
+							     rather than costing the table a whole empty row above it -->
+							<th class="filler head-gear">
+								<button type="button" class="gear" aria-label={t('kit.table.preferences')} use:tooltip={{ content: t('kit.table.preferences') }} onclick={openPrefs}>
+									<Icon name="gear" size="1rem" style="solid" />
+								</button>
+							</th>
+						{:else}
+							<th class="filler" aria-hidden="true"></th>
+						{/if}
+					</tr>
+				</thead>
+				<tbody>
+					{#if ghosting}
+						{#each ghostRows as ghost (ghost)}
+							<tr class="ghost-row" aria-hidden="true">
+								{#if selectable !== 'none'}
+									<td class="sel">
+										<div class="cell chk"><span class="ghost box"></span></div>
+									</td>
+								{/if}
+								{#if expanded}
+									<td class="exp"><div class="cell chk"></div></td>
+								{/if}
+								{#each visibleCols as col, ci (col.id)}
+									<td data-align={col.align ?? 'left'} class:gear-room={gearInHead && ci === visibleCols.length - 1}>
+										<div class="cell">
+											<span class="ghost" style:width="{ghostWidth(ghost, ci)}%"></span>
+										</div>
+									</td>
+								{/each}
+								<td class="filler"></td>
+							</tr>
+						{/each}
 					{/if}
-				{/each}
-			</tbody>
-		</table>
-		{#if sorted.length === 0 && !ghosting}
-			<div class="empty">
-				<div class="et">{emptyTitle}</div>
-				{#if emptyText}<div class="ec">{emptyText}</div>{/if}
-				{#if emptyExtra}<div class="ea">{@render emptyExtra()}</div>{/if}
-			</div>
-		{/if}
+					{#each paged as row, i (getId(row))}
+						{@const locked = rowLocked?.(row) ?? false}
+						{@const dim = locked || (rowDim?.(row) ?? false)}
+						{@const isSelected = selected.has(getId(row))}
+						{@const afterSelected = !isSelected && i > 0 && selected.has(getId(paged[i - 1]!))}
+						<tr
+							data-guide={`table.row:${getId(row)}`}
+							data-guide-label={`${getId(row)}`}
+							class:selected={isSelected}
+							class:after-selected={afterSelected}
+							class:dim
+							class:locked
+							class:drop-target={dropRow === getId(row)}
+							draggable={rowDraggable?.(row) ? 'true' : undefined}
+							onclick={(event) => rowClick(row, event)}
+							ondblclick={onRowDblClick ? () => onRowDblClick(row) : undefined}
+							oncontextmenu={(event) => rowContext(row, event)}
+							ondragstart={rowDraggable ? (event) => dragStart(row, event) : undefined}
+							ondragover={rowDropTarget ? (event) => dragOver(row, event) : undefined}
+							ondragleave={rowDropTarget ? () => dragLeave(row) : undefined}
+							ondrop={rowDropTarget ? (event) => drop(row, event) : undefined}
+						>
+							{#if selectable !== 'none'}
+								<td class="sel" class:sticky={stickyCount > 0} style={stickyStyle(0)}>
+									<div class="cell chk">
+										{#if !locked}
+											<!-- a square promises "as many as you like", so a table that
+											     only takes one row wears a radio instead -->
+											<Checkbox
+												checked={isSelected}
+												shape={selectable === 'single' ? 'radio' : 'check'}
+												label={t('kit.table.selectRow', { id: getId(row) })}
+												onchange={() => toggle(row)}
+											/>
+										{/if}
+									</div>
+								</td>
+							{/if}
+							{#if expanded}
+								{@const index = selectable !== 'none' ? 1 : 0}
+								{@const canOpen = expandable?.(row) ?? true}
+								<td class="exp" class:sticky={index < stickyCount} style={stickyStyle(index)}>
+									<div class="cell chk">
+										{#if canOpen}
+											<button
+												type="button"
+												class="expander"
+												class:open={openRows.has(getId(row))}
+												aria-expanded={openRows.has(getId(row))}
+												aria-label={t('kit.table.expandRow')}
+												onclick={(event) => {
+													event.stopPropagation();
+													toggleOpen(row);
+												}}
+											>
+												<Icon name="arrowRight" size="0.75rem" style="solid" />
+											</button>
+										{/if}
+									</div>
+								</td>
+							{/if}
+							{#each visibleCols as col, ci (col.id)}
+								{@const index = ci + lead}
+								<td
+									data-align={col.align ?? 'left'}
+									class:sticky={index < stickyCount}
+									class:sticky-last={stickyLast && overflowing && ci === visibleCols.length - 1}
+									class:gear-room={gearInHead && ci === visibleCols.length - 1}
+									style={stickyStyle(index)}
+								>
+									<div class="cell">{#if resourceId && col.id === RESOURCE_ID_COLUMN}<ResourceIdValue value={resourceId(row)} />{:else}{@render cell(row, col.id)}{/if}</div>
+								</td>
+							{/each}
+							<td class="filler"></td>
+						</tr>
+						{#if expanded && openRows.has(getId(row))}
+							<tr class="expansion">
+								<td colspan={visibleCols.length + lead + 1}>
+									<div class="expansion-body" style:max-width={wrapWidth ? `${wrapWidth / REM}rem` : undefined}>
+										{@render expanded(row)}
+									</div>
+								</td>
+							</tr>
+						{/if}
+					{/each}
+				</tbody>
+			</table>
+			{#if sorted.length === 0 && !ghosting}
+				<div class="empty">
+					<div class="et">{emptyTitle}</div>
+					{#if emptyText}<div class="ec">{emptyText}</div>{/if}
+					{#if emptyExtra}<div class="ea">{@render emptyExtra()}</div>{/if}
+				</div>
+			{/if}
+		</ScrollableContainer>
 	</div>
 </div>
 
@@ -1486,8 +1491,18 @@
 		}
 	}
 
+	// the frame holds the height cap; the ScrollableContainer inside scrolls
 	.wrap {
-		overflow: auto;
+		display: flex;
+		flex-direction: column;
+		flex: 1 1 auto;
+		min-height: 0;
+		overflow: hidden;
+
+		> :global(.wrap-scroll) {
+			flex: 1 1 auto;
+			min-height: 0;
+		}
 	}
 
 	// the width is set inline, from the sum of the column widths; the table sizes

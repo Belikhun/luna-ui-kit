@@ -5,7 +5,7 @@
 	import { Btn, language, LanguagePicker, t } from '$lib';
 	import type { I18nState } from './i18n.scene';
 
-	let { state }: { state: I18nState } = $props();
+	let { state = $bindable() }: { state: I18nState } = $props();
 </script>
 
 <div class="stage">

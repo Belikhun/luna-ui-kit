@@ -5,7 +5,7 @@
 	import { CopyValue, DataTable, PagingBar, ResourceIdValue, ResourceTable, StatusBadge, type Column, type ContextMenuItem, type TableFilterGroup } from '$lib';
 	import type { Row, TablesState } from './tables.scene';
 
-	let { state }: { state: TablesState } = $props();
+	let { state = $bindable() }: { state: TablesState } = $props();
 
 	const columns: Column[] = [
 		{ id: 'name', label: 'Name', sortable: true, width: 180 },

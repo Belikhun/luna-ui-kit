@@ -18,7 +18,7 @@ export default defineScene({
 	id: 'layout',
 	name: 'showcase.scene.layout',
 	icon: 'tableColumns',
-	covers: ['Panel', 'PageHeader', 'Tabs', 'FormGrid', 'InfoGrid', 'OverviewBar', 'OverviewCell', 'CellStack', 'DetailPanel', 'ScreenLink'],
+	covers: ['Panel', 'PageHeader', 'Tabs', 'FormGrid', 'InfoGrid', 'OverviewBar', 'OverviewCell', 'CellStack', 'DetailPanel', 'ScreenLink', 'ScrollableContainer'],
 	groups: [
 		defineGroup({
 			id: 'page',
@@ -72,6 +72,50 @@ export default defineScene({
 					name: 'an external screen link opens a new tab',
 					run(ctx) {
 						ctx.assertEqual('target', ctx.find('[data-part="links"] a[href^="https"]').getAttribute('target'), '_blank');
+					}
+				}
+			]
+		}),
+		defineGroup({
+			id: 'scroll',
+			name: 'Scrolling',
+			stage: LayoutStage,
+			state,
+			steps: [
+				{
+					name: 'the list overflows its box and draws its own thumb',
+					run(ctx) {
+						const content = ctx.find('[data-part="scroll"] .scrollable > .content');
+						ctx.assertIs('overflows', content.scrollHeight > content.clientHeight);
+						ctx.assertIs('custom bar', ctx.find('[data-part="scroll"] .scrollable').classList.contains('custom'));
+					}
+				},
+				{
+					name: 'the controller eases to the bottom',
+					async run(ctx) {
+						await ctx.click(ctx.findAll('[data-part="scroll"] .btn').find((button) => button.textContent?.includes('To bottom'))!);
+						await ctx.wait(1500);
+						const content = ctx.find('[data-part="scroll"] .scrollable > .content');
+						ctx.assertIs('at the end', content.scrollHeight - content.clientHeight - content.scrollTop < 2);
+					}
+				},
+				{
+					name: 'and back to the top',
+					async run(ctx) {
+						await ctx.click(ctx.findAll('[data-part="scroll"] .btn').find((button) => button.textContent?.includes('To top'))!);
+						await ctx.wait(1500);
+						ctx.assertEqual('top', ctx.find('[data-part="scroll"] .scrollable > .content').scrollTop, 0);
+					}
+				},
+				{
+					name: 'a vertical wheel moves a sideways strip sideways',
+					trusted: true,
+					async run(ctx) {
+						const content = ctx.find('[data-part="strip"] .scrollable > .content');
+						ctx.assertIs('overflows', content.scrollWidth > content.clientWidth);
+						await ctx.wheel(content, 100);
+						await ctx.wait(1000);
+						ctx.assertIs('moved', content.scrollLeft > 0);
 					}
 				}
 			]

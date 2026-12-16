@@ -78,6 +78,7 @@
 			"zone": "Múi giờ"
 		},
 		"detail": {
+			"closePanel": "Đóng bảng",
 			"collapsePanel": "Thu gọn khung",
 			"dockBottom": "Neo xuống dưới",
 			"dockRight": "Neo sang phải",
@@ -113,6 +114,11 @@
 		"refresh": {
 			"autoRefresh": "Tự làm mới: {label}",
 			"autoRefreshInterval": "Chu kỳ tự làm mới",
+			"justNow": "vừa xong",
+			"never": "chưa có",
+			"secondsAgo": "{count} giây trước",
+			"minutesAgo": "{count} phút trước",
+			"hoursAgo": "{count} giờ trước",
 			"lastUpdated": "Cập nhật lần cuối",
 			"m1": "1 phút",
 			"m15": "15 phút",

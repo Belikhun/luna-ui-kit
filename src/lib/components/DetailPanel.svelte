@@ -3,9 +3,11 @@
 
 <script lang="ts">
 	import { t } from '../i18n.svelte';
+	import { tooltip } from '../tooltip.svelte';
 	import type { Snippet } from 'svelte';
 	import Btn from './Btn.svelte';
 	import Icon from './Icon.svelte';
+	import ScrollableContainer from './ScrollableContainer.svelte';
 
 	/**
 	 * Split panel. Docks flush to the bottom (or the right) of the content area
@@ -162,7 +164,8 @@
 			<button
 				type="button"
 				class="tool"
-				title={location === 'bottom' ? t('kit.detail.dockRight') : t('kit.detail.dockBottom')}
+				aria-label={location === 'bottom' ? t('kit.detail.dockRight') : t('kit.detail.dockBottom')}
+				use:tooltip={{ content: location === 'bottom' ? t('kit.detail.dockRight') : t('kit.detail.dockBottom') }}
 				onclick={() => (location = location === 'bottom' ? 'right' : 'bottom')}
 			>
 				<Icon name={location === 'bottom' ? 'sidebarFlip' : 'toggleOff'} size="1rem" />
@@ -170,20 +173,23 @@
 			<button
 				type="button"
 				class="tool"
-				title={collapsed ? t('kit.detail.expandPanel') : t('kit.detail.collapsePanel')}
+				aria-label={collapsed ? t('kit.detail.expandPanel') : t('kit.detail.collapsePanel')}
+				use:tooltip={{ content: collapsed ? t('kit.detail.expandPanel') : t('kit.detail.collapsePanel') }}
 				onclick={() => (collapsed = !collapsed)}
 			>
 				<Icon name={collapsed ? 'arrowUp' : 'arrowDown'} size="1rem" />
 			</button>
 			{#if onclose}
-				<button type="button" class="tool" title="Close panel" onclick={onclose}>
+				<button type="button" class="tool" aria-label={t('kit.detail.closePanel')} use:tooltip={{ content: t('kit.detail.closePanel') }} onclick={onclose}>
 					<Icon name="close" size="1rem" />
 				</button>
 			{/if}
 		</div>
 	</div>
 	{#if !collapsed}
-		<div class="bd">{@render children()}</div>
+		<ScrollableContainer class="dp-body">
+			<div class="bd">{@render children()}</div>
+		</ScrollableContainer>
 	{/if}
 </aside>
 
@@ -343,10 +349,12 @@
 		}
 	}
 
-	.bd {
+	.dp > :global(.dp-body) {
 		flex: 1;
-		overflow: auto;
-		padding: 0 1.25rem 1.25rem;
 		min-height: 0;
+	}
+
+	.bd {
+		padding: 0 1.25rem 1.25rem;
 	}
 </style>

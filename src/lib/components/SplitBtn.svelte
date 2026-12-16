@@ -79,21 +79,24 @@
 	use:tooltip={{ content: title ?? '' }}
 	onpointerdown={(event) => event.stopPropagation()}
 >
-	{#if primary}
-		<TriangleBackground count={3} style="border" hoverable scale={1.6} speed={16} />
-	{/if}
-	<ButtonGroup>
-		<Btn {variant} triangles={false} {icon} {disabled} bind:loading {onclick}>{label}</Btn>
-		<Btn
-			{variant}
-			triangles={false}
-			icon="caretDown"
-			pressed={open}
-			disabled={disabled || loading}
-			label={t('kit.splitBtn.moreOptions', { label })}
-			onclick={toggle}
-		/>
-	</ButtonGroup>
+	<!-- the clipped face; the menu stays outside it, or the isolation would trap it under its neighbours -->
+	<span class="face">
+		{#if primary}
+			<TriangleBackground count={3} style="border" hoverable scale={1.6} speed={16} />
+		{/if}
+		<ButtonGroup>
+			<Btn {variant} triangles={false} {icon} {disabled} bind:loading {onclick}>{label}</Btn>
+			<Btn
+				{variant}
+				triangles={false}
+				icon="caretDown"
+				pressed={open}
+				disabled={disabled || loading}
+				label={t('kit.splitBtn.moreOptions', { label })}
+				onclick={toggle}
+			/>
+		</ButtonGroup>
+	</span>
 	<ContextMenu bind:this={panel} items={menu} onclose={() => (open = false)} />
 </span>
 
@@ -110,9 +113,18 @@
 			transform: none;
 		}
 
+		.face {
+			position: relative;
+			display: inline-flex;
+			border-radius: inherit;
+		}
+
 		&.primary {
-			overflow: hidden;
-			isolation: isolate;
+			.face {
+				overflow: hidden;
+				isolation: isolate;
+			}
+
 
 			// the field behind both halves shows through them
 			:global(.btn) {

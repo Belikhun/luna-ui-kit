@@ -9,6 +9,7 @@
  */
 
 import { GlobalRegistrator } from '@happy-dom/global-registrator';
+import { afterEach } from 'bun:test';
 import { plugin } from 'bun';
 import { compile, compileModule, preprocess } from 'svelte/compiler';
 import { resolve } from 'node:path';
@@ -35,14 +36,12 @@ plugin({
 
 		build.onLoad({ filter: /\.svelte$/ }, async (args) => {
 			const source = await Bun.file(args.path).text();
+			// happy-dom draws nothing, so styles are dropped before SCSS is ever parsed;
+			// Svelte strips TypeScript itself, in scripts and in markup alike
 			const processed = await preprocess(source, {
-				// happy-dom draws nothing, so styles are dropped before SCSS is ever parsed
-				style: () => ({ code: '' }),
-				script: ({ content, attributes }) => attributes.lang === 'ts'
-					? { code: transpiler.transformSync(content) }
-					: { code: content }
+				style: () => ({ code: '' })
 			}, { filename: args.path });
-			const output = compile(processed.code.replace(/<script([^>]*)\slang="ts"/g, '<script$1'), {
+			const output = compile(processed.code, {
 				filename: args.path,
 				generate: 'client',
 				css: 'injected',
@@ -65,3 +64,8 @@ plugin({
 		});
 	}
 });
+
+// after every test in every file, so no file inherits another's leftovers
+const { cleanup } = await import('./unit/helpers');
+
+afterEach(cleanup);

@@ -4,6 +4,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import Flashbar from '../components/Flashbar.svelte';
+	import ScrollableContainer from '../components/ScrollableContainer.svelte';
 	import TooltipHost from '../components/TooltipHost.svelte';
 	import { kitConfig } from '../config';
 	import Crumbs from './Crumbs.svelte';
@@ -137,9 +138,20 @@
 			<div class="mid">
 				<SideNav sections={nav} {active} title={navTitle} {homeHref} bind:collapsed={() => navCollapsed ?? false, (value) => (navCollapsed = value)} attrs={navAttrs} />
 
+				<!-- a workbench fills the area and scrolls inside itself; every other
+				     screen scrolls in the page's ScrollableContainer (GUIDELINES, G1) -->
 				<main class="content" class:workbench {...contentAttrs}>
-					<Flashbar />
-					{@render children?.()}
+					{#if workbench}
+						<Flashbar />
+						{@render children?.()}
+					{:else}
+						<ScrollableContainer class="page">
+							<div class="page-body">
+								<Flashbar />
+								{@render children?.()}
+							</div>
+						</ScrollableContainer>
+					{/if}
 				</main>
 			</div>
 
@@ -227,18 +239,28 @@
 		// the side gutter, published so a workbench screen can reach the edges
 		--content-gutter: 1.5rem;
 
+		display: flex;
 		flex: 1;
-		overflow-y: auto;
+		flex-direction: column;
+		overflow: hidden;
 		min-width: 0;
+
+		> :global(.page) {
+			flex: 1;
+		}
+
+		&.workbench {
+			padding: 1.25rem var(--content-gutter) 0;
+			padding-right: calc(var(--content-gutter) + var(--split-right, 0rem));
+		}
+	}
+
+	// the page's padding; the bottom is room to scroll past the last row, and the
+	// split drawers inset it instead of covering it
+	.page-body {
 		padding: 1.25rem var(--content-gutter) 2.5rem;
 		padding-bottom: calc(2.5rem + var(--split-bottom, 0rem));
 		padding-right: calc(var(--content-gutter) + var(--split-right, 0rem));
-
-		&.workbench {
-			display: flex;
-			flex-direction: column;
-			padding-bottom: 0;
-		}
 	}
 
 	.statusbar {

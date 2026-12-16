@@ -1,10 +1,6 @@
 {
 	"showcase": {
 		"title": "luna-ui-kit",
-		"navTitle": "Components",
-		"sections": {
-			"scenes": "Scenes"
-		},
 		"scene": {
 			"buttons": "Buttons",
 			"inputs": "Inputs",
@@ -19,12 +15,7 @@
 			"i18n": "Languages"
 		},
 		"runner": {
-			"play": "Run scene",
-			"playAll": "Run all",
-			"step": "Run group",
-			"reset": "Reset",
-			"autoplay": "Run on open",
-			"delay": "Step delay",
+			"autoplay": "Autoplay",
 			"steps": "Steps",
 			"groups": "Groups",
 			"broken": "This demo did not load: {message}",
@@ -37,9 +28,12 @@
 				"skipped": "Skipped",
 				"errored": "Error",
 				"broken": "Broken"
-			}
+			},
+			"scenes": "Scenes",
+			"autoNextScene": "Autoplay next scene",
+			"fullTest": "Full test",
+			"timeout": "Timeout"
 		},
-		"footer": "luna-ui-kit {version}",
 		"demo": {
 			"greeting": "Hello, {name}"
 		}

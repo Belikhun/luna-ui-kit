@@ -78,6 +78,7 @@
 			"zone": "Time zone"
 		},
 		"detail": {
+			"closePanel": "Close panel",
 			"collapsePanel": "Collapse panel",
 			"dockBottom": "Dock to the bottom",
 			"dockRight": "Dock to the right",
@@ -113,6 +114,11 @@
 		"refresh": {
 			"autoRefresh": "Auto refresh: {label}",
 			"autoRefreshInterval": "Auto refresh interval",
+			"justNow": "just now",
+			"never": "never",
+			"secondsAgo": "{count} sec ago",
+			"minutesAgo": "{count} min ago",
+			"hoursAgo": "{count} h ago",
 			"lastUpdated": "Last updated",
 			"m1": "1 minute",
 			"m15": "15 minutes",

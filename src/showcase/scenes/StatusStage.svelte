@@ -14,7 +14,7 @@
 	import { DateTime, Icon, ProgressBar, RefreshControl, ShellGlyph, Spinner, StatusBadge, STATE_STYLES } from '$lib';
 	import type { StatusState } from './status.scene';
 
-	let { state }: { state: StatusState } = $props();
+	let { state = $bindable() }: { state: StatusState } = $props();
 
 	const tones = Object.keys(STATE_STYLES);
 

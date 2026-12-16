@@ -27,6 +27,8 @@ export interface StepContext<S> {
 	/** A key press on the focused element; trusted input through the driver when one is installed */
 	press(key: string): Promise<void>;
 	hover(target: string | Element): Promise<void>;
+	/** A wheel turn over the element, in pixels; trusted through the driver when one is installed */
+	wheel(target: string | Element, deltaY: number): Promise<void>;
 	assertEqual(what: string, actual: unknown, expected: unknown): void;
 	assertIs(what: string, value: unknown): void;
 	assertNotNull(what: string, value: unknown): void;

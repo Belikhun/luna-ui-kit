@@ -8,6 +8,7 @@
 	import PageHeader from './PageHeader.svelte';
 	import Btn from './Btn.svelte';
 	import Icon from './Icon.svelte';
+	import ScrollableContainer from './ScrollableContainer.svelte';
 	import type { WizardStep } from './wizardmodal';
 
 	/**
@@ -104,28 +105,30 @@
 
 {#if steps}
 	<div class="stepped">
-		<ol class="rail">
-			{#each steps as entry, index (entry.id)}
-				<li>
-					<button
-						type="button"
-						class="rstep"
-						class:done={index < step}
-						class:active={index === step}
-						disabled={index > step || loading}
-						onclick={() => jump(index)}
-					>
-						<span class="stepno">{t('kit.wizard.stepNumber', { number: index + 1 })}</span>
-						<span class="steplabel">
-							{#if index < step}
-								<Icon name="circleCheck" size="0.875rem" style="solid" />
-							{/if}
-							{entry.label}
-						</span>
-					</button>
-				</li>
-			{/each}
-		</ol>
+		<ScrollableContainer horizontal class="rail-scroll" barSize={4}>
+			<ol class="rail">
+				{#each steps as entry, index (entry.id)}
+					<li>
+						<button
+							type="button"
+							class="rstep"
+							class:done={index < step}
+							class:active={index === step}
+							disabled={index > step || loading}
+							onclick={() => jump(index)}
+						>
+							<span class="stepno">{t('kit.wizard.stepNumber', { number: index + 1 })}</span>
+							<span class="steplabel">
+								{#if index < step}
+									<Icon name="circleCheck" size="0.875rem" style="solid" />
+								{/if}
+								{entry.label}
+							</span>
+						</button>
+					</li>
+				{/each}
+			</ol>
+		</ScrollableContainer>
 
 		<div class="wizard">
 			{#if current}
@@ -240,9 +243,17 @@
 		}
 	}
 
-	.rail {
+	// the rail stays in view beside a long step; narrow, it is a row that scrolls
+	.stepped > :global(.rail-scroll) {
 		position: sticky;
 		top: 1rem;
+
+		@include below($bp-medium) {
+			position: static;
+		}
+	}
+
+	.rail {
 		display: flex;
 		flex-direction: column;
 		gap: 0.25rem;
@@ -251,9 +262,7 @@
 		list-style: none;
 
 		@include below($bp-medium) {
-			position: static;
 			flex-direction: row;
-			overflow-x: auto;
 		}
 	}
 

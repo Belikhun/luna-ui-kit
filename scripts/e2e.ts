@@ -121,6 +121,10 @@ async function installDriver(page: Page): Promise<void> {
 			await page.click(value, { timeout: 5000 });
 		} else if (kind === 'hover') {
 			await page.hover(value, { timeout: 5000 });
+		} else if (kind === 'wheel') {
+			const { selector, deltaY } = JSON.parse(value) as { selector: string; deltaY: number };
+			await page.hover(selector, { timeout: 5000 });
+			await page.mouse.wheel(0, deltaY);
 		}
 	});
 
@@ -130,7 +134,8 @@ async function installDriver(page: Page): Promise<void> {
 		(window as unknown as { __kitDriver: unknown }).__kitDriver = {
 			press: (key: string) => call('press', key),
 			click: (selector: string) => call('click', selector),
-			hover: (selector: string) => call('hover', selector)
+			hover: (selector: string) => call('hover', selector),
+			wheel: (selector: string, deltaY: number) => call('wheel', JSON.stringify({ selector, deltaY }))
 		};
 	});
 }

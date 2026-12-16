@@ -2,10 +2,11 @@
 // @license MIT (see LICENSE at the repository root)
 
 import { kitConfig } from '../config';
-import { language } from '../i18n.svelte';
+import { nextStep, wakeAt } from '../clock.svelte';
+import { language, t } from '../i18n.svelte';
 
 // the stamp reads in the active language
-const DATE_LOCALES: Record<string, string> = { en: 'en-US', vi: 'vi-VN' };
+const DATE_LOCALES: Record<string, string> = { en: 'en-GB', vi: 'vi-VN' };
 
 // both consoles saved intervals under this prefix before the kit had a
 // storage prefix of its own; still read, so nobody's choice is lost
@@ -29,31 +30,85 @@ export const REFRESH_INTERVALS: Array<{ label: string; ms: number }> = [
 export const DEFAULT_REFRESH_MS = 10_000;
 
 /**
- * Absolute timestamp in the console's format and language, e.g.
- * "August 1, 2026, 13:38 (UTC+7:00)".
+ * Why a refresh runs. `passive` is an interval tick: the screen updates what is
+ * already drawn in place and changes nothing else (no placeholder, no cleared
+ * data, selection, page, scroll or open menu; GUIDELINES, R5). A click on
+ * "Refresh now" is not passive, and may show its usual busy state.
  */
-export function formatLastUpdated(at: number | null): string {
+export interface RefreshReason {
+	passive: boolean;
+}
+
+/** What an interval tick hands `onrefresh`. */
+export const PASSIVE_REFRESH: RefreshReason = Object.freeze({ passive: true });
+
+/** What a click on "Refresh now" hands `onrefresh`. */
+export const ACTIVE_REFRESH: RefreshReason = Object.freeze({ passive: false });
+
+const MINUTE_MS = 60_000;
+const HOUR_MS = 60 * MINUTE_MS;
+const DAY_MS = 24 * HOUR_MS;
+
+/** Under this age a stamp reads "just now" rather than counting seconds. */
+const JUST_NOW_MS = 5_000;
+
+/**
+ * Relative "last updated" text in the UI language: "just now", "12 sec ago",
+ * "5 min ago", "3 h ago", and past a day the absolute date and time. It counts
+ * up in whole units, so a stamp reads "1 min ago" from the full minute. A
+ * stamp from the future (clock skew between tabs or a server time) reads as
+ * just now.
+ *
+ * Without `now` the text is live: an effect showing it re-runs each second
+ * while it counts seconds, each minute while it counts minutes, and so on.
+ *
+ * @param at epoch ms of the last update, or nothing yet
+ * @param now the clock to measure against; omit for a live text
+ */
+export function formatLastUpdated(at: number | null | undefined, now?: number): string {
 	if (!at) {
-		return '—';
+		return t('kit.refresh.never');
 	}
 
-	const when = new Date(at);
-	const locale = DATE_LOCALES[language()] ?? 'en-US';
-	const date = when.toLocaleDateString(locale, {
-		month: 'long',
-		day: 'numeric',
-		year: 'numeric'
-	});
+	const current = now ?? Date.now();
+	const age = Math.max(0, current - at);
 
-	const time = when.toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' });
+	const unit = age < MINUTE_MS
+		? 1_000
+		: age < HOUR_MS
+			? MINUTE_MS
+			: HOUR_MS;
 
-	// getTimezoneOffset is minutes *behind* UTC, so the sign is inverted here
-	const offsetMin = -when.getTimezoneOffset();
-	const sign = offsetMin < 0 ? '-' : '+';
-	const abs = Math.abs(offsetMin);
-	const zone = `UTC${sign}${Math.floor(abs / 60)}:${String(abs % 60).padStart(2, '0')}`;
+	if (now === undefined && age < DAY_MS) {
+		wakeAt(at + nextStep(age, age < JUST_NOW_MS ? JUST_NOW_MS : unit, [JUST_NOW_MS, MINUTE_MS, HOUR_MS, DAY_MS], 'floor'), current);
+	}
 
-	return `${date}, ${time} (${zone})`;
+	if (age < JUST_NOW_MS) {
+		return t('kit.refresh.justNow');
+	}
+
+	if (age < MINUTE_MS) {
+		return t('kit.refresh.secondsAgo', { count: Math.floor(age / 1_000) });
+	}
+
+	if (age < HOUR_MS) {
+		return t('kit.refresh.minutesAgo', { count: Math.floor(age / MINUTE_MS) });
+	}
+
+	if (age < DAY_MS) {
+		return t('kit.refresh.hoursAgo', { count: Math.floor(age / HOUR_MS) });
+	}
+
+	return formatAbsolute(at);
+}
+
+/**
+ * The full timestamp, for a stamp older than a day.
+ *
+ * @param at epoch ms
+ */
+export function formatAbsolute(at: number): string {
+	return new Intl.DateTimeFormat(DATE_LOCALES[language()] ?? 'en-GB', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(at));
 }
 
 /** Read a stored refresh interval, ignoring anything not on the offered list. */

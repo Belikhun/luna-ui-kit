@@ -11,6 +11,8 @@
 export interface KitDriver {
 	press(key: string): Promise<void>;
 	hover(selector: string): Promise<void>;
+	/** A real wheel turn over the element: the pointer moves onto it first */
+	wheel(selector: string, deltaY: number): Promise<void>;
 	click(selector: string): Promise<void>;
 }
 
@@ -68,6 +70,11 @@ export function syntheticClick(element: Element): void {
 	} else {
 		element.dispatchEvent(new MouseEvent('click', init));
 	}
+}
+
+/** A synthetic wheel turn, in pixels. */
+export function syntheticWheel(element: Element, deltaY: number): void {
+	element.dispatchEvent(new WheelEvent('wheel', { deltaY, deltaMode: WheelEvent.DOM_DELTA_PIXEL, bubbles: true, cancelable: true, composed: true }));
 }
 
 /** A synthetic hover. */

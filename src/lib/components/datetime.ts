@@ -1,6 +1,7 @@
 // Copyright (c) 2022-2026 Belikhun
 // @license MIT (see LICENSE at the repository root)
 
+import { nextStep, wakeAt } from '../clock.svelte';
 import { language } from '../i18n.svelte';
 
 /** A moment as the console receives it: epoch milliseconds, an ISO string or a `Date`. */
@@ -32,14 +33,18 @@ export interface DateFacts {
 
 const DATE_LOCALES: Record<string, string> = { en: 'en-GB', vi: 'vi-VN' };
 
-const RELATIVE_STEPS: Array<[Intl.RelativeTimeFormatUnit, number]> = [
-	['second', 60],
-	['minute', 60],
-	['hour', 24],
-	['day', 30],
-	['month', 12],
-	['year', Infinity]
+/** Units for a relative reading, largest first, with their length in ms. */
+const RELATIVE_UNITS: Array<[Intl.RelativeTimeFormatUnit, number]> = [
+	['year', 31_536_000_000],
+	['month', 2_592_000_000],
+	['day', 86_400_000],
+	['hour', 3_600_000],
+	['minute', 60_000],
+	['second', 1_000]
 ];
+
+/** Within this of now a moment reads "now": clocks between server and browser drift a little. */
+const NOW_MS = 10_000;
 
 /** The `Intl` locale the console's language reads dates in. Tracked, so a switch repaints. */
 export function dateLocale(): string {
@@ -76,20 +81,42 @@ export function fmtMoment(ms: number): string {
 	});
 }
 
-/** "in 2 days", "3 hours ago", "now": the largest unit that fits, in the reader's language. */
-export function fmtRelative(ms: number, now: number): string {
+/**
+ * "3 minutes ago", "in 2 days", "now": the largest unit that fits, in the UI
+ * language. Without `now` the text is live: an effect that shows it re-runs
+ * when it changes, each second while it counts seconds, each minute while it
+ * counts minutes, and so on.
+ *
+ * @param ms the moment, epoch ms
+ * @param now the clock to measure against; omit for a live text
+ */
+export function fmtRelative(ms: number, now?: number): string {
+	const at = now ?? Date.now();
 	const format = new Intl.RelativeTimeFormat(dateLocale(), { numeric: 'auto' });
-	let value = Math.round((ms - now) / 1000);
+	let age = Math.round((ms - at) / 1000) * 1000;
 
-	for (const [unit, size] of RELATIVE_STEPS) {
-		if (Math.abs(value) < size) {
-			return format.format(value, unit);
-		}
-
-		value = Math.round(value / size);
+	// the server's clock may run a little ahead of the browser's: a moment
+	// that is barely in the future is "now", not "in 3 seconds"
+	if (Math.abs(age) < NOW_MS) {
+		age = 0;
 	}
 
-	return format.format(value, 'year');
+	const [unit, size] = RELATIVE_UNITS.find(([name, length]) => Math.abs(age) >= length || name === 'second')!;
+
+	if (now === undefined) {
+		const thresholds = [NOW_MS, ...RELATIVE_UNITS.map(([, length]) => length)].flatMap((length) => [length, -length]);
+		const step = age === 0
+			? NOW_MS
+			: size;
+
+		// past the step by more than the half second `age` is rounded by, so
+		// the re-run lands on the new text from either side of the moment
+		wakeAt(ms + nextStep(at - ms, step, thresholds) + 600, at);
+	}
+
+	// rounded by magnitude: Math.round(-1.5) is -1, which would keep "1 minute
+	// ago" for half a minute longer than "in 1 minute"
+	return format.format(Math.sign(age) * Math.round(Math.abs(age) / size), unit);
 }
 
 /** "+07:00" for an offset east of UTC in minutes. */
@@ -123,9 +150,9 @@ function isoWithOffset(date: Date, offsetMinutes: number): string {
  * and the viewer's time zone.
  *
  * @param ms the moment, epoch milliseconds
- * @param now the clock the relative reading is measured against
+ * @param now the clock the relative reading is measured against; omit for a live reading
  */
-export function dateFacts(ms: number, now: number = Date.now()): DateFacts {
+export function dateFacts(ms: number, now?: number): DateFacts {
 	const locale = dateLocale();
 	const date = new Date(ms);
 

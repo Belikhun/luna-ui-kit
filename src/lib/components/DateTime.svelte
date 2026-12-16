@@ -37,28 +37,9 @@
 		children?: Snippet;
 	} = $props();
 
-	/** the relative reading ticks while the card is open, so "12 seconds ago" stays true */
-	const TICK_MS = 1000;
-
 	const ms = $derived(toMillis(at));
 
 	let open = $state(false);
-	let now = $state(Date.now());
-
-	$effect(() => {
-		if (!open) {
-			return;
-		}
-
-		now = Date.now();
-
-		const timer = setInterval(() => {
-			now = Date.now();
-		}, TICK_MS);
-
-		return () => clearInterval(timer);
-	});
-
 </script>
 
 {#if ms === null}
@@ -72,9 +53,10 @@
 				{text ?? fmtMoment(ms)}
 			{/if}
 
-			<!-- worked out only while the card is open: a log view holds one per line -->
+			<!-- worked out only while the card is open: a log view holds one per line; the
+			     relative line is live through the clock, so nothing ticks while it is closed -->
 			{#snippet content()}
-				{@const facts = dateFacts(ms, now)}
+				{@const facts = dateFacts(ms)}
 				<span class="facts">
 					<span class="label">{t('kit.dateTime.local')}</span>
 					<span class="value">{facts.local}</span>

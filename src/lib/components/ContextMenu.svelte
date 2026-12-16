@@ -77,8 +77,9 @@
 	// pointing at a component that no longer exists
 	onDestroy(() => releaseMenu(handle));
 
+	/** Open and not already fading out; a toggle that asks during the fade reopens it. */
 	export function isOpen(): boolean {
-		return mounted;
+		return mounted && closeTimer === undefined;
 	}
 
 	/** Open at viewport coordinates (used for right-click). */

@@ -2,10 +2,10 @@
      @license MIT (see LICENSE at the repository root) -->
 
 <script lang="ts">
-	import { Checkbox, LanguagePicker, MultiSelect, OrderableList, SearchInput, SegmentedControl, Select, Toggle } from '$lib';
+	import { Checkbox, LanguagePicker, Slider, MultiSelect, OrderableList, SearchInput, SegmentedControl, Select, Toggle } from '$lib';
 	import type { InputsState } from './inputs.scene';
 
-	let { state }: { state: InputsState } = $props();
+	let { state = $bindable() }: { state: InputsState } = $props();
 
 	const regions = [
 		{ value: 'hn', label: 'Hà Nội' },
@@ -29,6 +29,10 @@
 		<Checkbox disabled label="Disabled" />
 		<Toggle checked={state.toggled} label="Auto restart" onchange={(checked) => (state.toggled = checked)} />
 		<Toggle disabled label="Locked" />
+	</div>
+
+	<div class="row" data-part="slider">
+		<Slider label="Delay" min={100} max={5000} step={100} bind:value={state.level} format={(ms) => `${ms} ms`} />
 	</div>
 
 	<div class="row" data-part="search">

@@ -3,6 +3,7 @@
 
 <script lang="ts">
 	import { t } from '../i18n.svelte';
+	import { tooltip } from '../tooltip.svelte';
 	import Icon from './Icon.svelte';
 
 	/**
@@ -283,40 +284,40 @@
 			{/if}
 			<span class="title">{current.alt}</span>
 			<div class="group">
-				<a class="tool" href={current.src} target="_blank" rel="noopener" title={t('kit.imageViewer.original')}>
+				<a class="tool" href={current.src} target="_blank" rel="noopener" aria-label={t('kit.imageViewer.original')} use:tooltip={{ content: t('kit.imageViewer.original') }}>
 					<Icon name="arrowUpRightFromSquare" size="0.875rem" />
 				</a>
-				<a class="tool" href={current.src} download={fileName(current)} title={t('kit.imageViewer.download')}>
+				<a class="tool" href={current.src} download={fileName(current)} aria-label={t('kit.imageViewer.download')} use:tooltip={{ content: t('kit.imageViewer.download') }}>
 					<Icon name="arrowDownToLine" size="0.875rem" />
 				</a>
 				<span class="sep"></span>
-				<button class="tool close" type="button" title={t('kit.common.close')} onclick={close}>
+				<button class="tool close" type="button" aria-label={t('kit.common.close')} use:tooltip={{ content: t('kit.common.close') }} onclick={close}>
 					<Icon name="close" size="0.875rem" />
 				</button>
 			</div>
 		</div>
 
 		<div class="zoombar group">
-			<button class="tool" type="button" title={t('kit.imageViewer.zoomOut')} disabled={zoom <= MIN_ZOOM} onclick={() => zoomTo(zoom / STEP)}>
+			<button class="tool" type="button" aria-label={t('kit.imageViewer.zoomOut')} use:tooltip={{ content: t('kit.imageViewer.zoomOut') }} disabled={zoom <= MIN_ZOOM} onclick={() => zoomTo(zoom / STEP)}>
 				<Icon name="minus" size="0.875rem" />
 			</button>
-			<button class="level" type="button" title={t('kit.imageViewer.reset')} disabled={!changed} onclick={reset}>
+			<button class="level" type="button" aria-label={t('kit.imageViewer.reset')} use:tooltip={{ content: t('kit.imageViewer.reset') }} disabled={!changed} onclick={reset}>
 				{percent}
 			</button>
-			<button class="tool" type="button" title={t('kit.imageViewer.zoomIn')} disabled={zoom >= MAX_ZOOM} onclick={() => zoomTo(zoom * STEP)}>
+			<button class="tool" type="button" aria-label={t('kit.imageViewer.zoomIn')} use:tooltip={{ content: t('kit.imageViewer.zoomIn') }} disabled={zoom >= MAX_ZOOM} onclick={() => zoomTo(zoom * STEP)}>
 				<Icon name="plus" size="0.875rem" />
 			</button>
 			<span class="sep"></span>
-			<button class="tool" type="button" title={t('kit.imageViewer.reset')} disabled={!changed} onclick={reset}>
+			<button class="tool" type="button" aria-label={t('kit.imageViewer.reset')} use:tooltip={{ content: t('kit.imageViewer.reset') }} disabled={!changed} onclick={reset}>
 				<Icon name="rotateLeft" size="0.875rem" />
 			</button>
 		</div>
 
 		{#if images.length > 1}
-			<button class="nav prev" type="button" title={t('kit.imageViewer.previous')} onclick={() => step(-1)}>
+			<button class="nav prev" type="button" aria-label={t('kit.imageViewer.previous')} use:tooltip={{ content: t('kit.imageViewer.previous') }} onclick={() => step(-1)}>
 				<Icon name="arrowLeft" size="1rem" style="solid" />
 			</button>
-			<button class="nav next" type="button" title={t('kit.imageViewer.next')} onclick={() => step(1)}>
+			<button class="nav next" type="button" aria-label={t('kit.imageViewer.next')} use:tooltip={{ content: t('kit.imageViewer.next') }} onclick={() => step(1)}>
 				<Icon name="arrowRight" size="1rem" style="solid" />
 			</button>
 		{/if}

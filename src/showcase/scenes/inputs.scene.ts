@@ -8,6 +8,7 @@ import InputsStage from './InputsStage.svelte';
 export interface InputsState {
 	checked: boolean;
 	toggled: boolean;
+	level: number;
 	query: string;
 	entered: number;
 	view: string;
@@ -19,6 +20,7 @@ export interface InputsState {
 const state = (): InputsState => ({
 	checked: false,
 	toggled: false,
+	level: 500,
 	query: '',
 	entered: 0,
 	view: 'list',
@@ -31,7 +33,7 @@ export default defineScene({
 	id: 'inputs',
 	name: 'showcase.scene.inputs',
 	icon: 'inputText',
-	covers: ['Checkbox', 'Toggle', 'SearchInput', 'SegmentedControl', 'Select', 'MultiSelect', 'OrderableList', 'LanguagePicker'],
+	covers: ['Checkbox', 'Toggle', 'SearchInput', 'SegmentedControl', 'Select', 'MultiSelect', 'OrderableList', 'LanguagePicker', 'Slider'],
 	groups: [
 		defineGroup({
 			id: 'checks',
@@ -57,6 +59,18 @@ export default defineScene({
 					name: 'a disabled toggle stays off',
 					run(ctx) {
 						ctx.assertIs('disabled', (ctx.find('[data-part="checks"] input[aria-label="Locked"]') as HTMLInputElement).disabled);
+					}
+				},
+				{
+					name: 'the slider steps with the arrow keys and shows its value',
+					trusted: true,
+					async run(ctx) {
+						const slider = ctx.find('[data-part="slider"] input[type="range"]') as HTMLInputElement;
+						slider.focus();
+						await ctx.press('ArrowRight');
+						ctx.assertEqual('stepped', ctx.state.level, 600);
+						ctx.assertEqual('shown', ctx.find('[data-part="slider"] .val').textContent, '600 ms');
+						ctx.assertEqual('read out', slider.getAttribute('aria-valuetext'), '600 ms');
 					}
 				}
 			]

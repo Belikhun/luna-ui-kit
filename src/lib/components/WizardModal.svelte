@@ -6,6 +6,7 @@
 	import { t } from '../i18n.svelte';
 	import Btn from './Btn.svelte';
 	import Icon from './Icon.svelte';
+	import ScrollableContainer from './ScrollableContainer.svelte';
 	import Modal from './Modal.svelte';
 	import type { WizardStep } from './wizardmodal';
 
@@ -90,29 +91,31 @@
 
 <Modal {title} bind:open wide dismissable={dismissable && !busy}>
 	<div class="wiz">
-		<ol class="rail">
-			{#each steps as entry, index (entry.id)}
-				<li>
-					<button
-						type="button"
-						class="rstep"
-						class:done={index < step}
-						class:active={index === step}
-						disabled={index > step || busy}
-						onclick={() => jump(index)}
-					>
-						<span class="num">
-							{#if index < step}
-								<Icon name="check" size="0.75rem" style="solid" />
-							{:else}
-								{index + 1}
-							{/if}
-						</span>
-						<span class="lbl">{entry.label}</span>
-					</button>
-				</li>
-			{/each}
-		</ol>
+		<ScrollableContainer horizontal class="rail-scroll" barSize={4}>
+			<ol class="rail">
+				{#each steps as entry, index (entry.id)}
+					<li>
+						<button
+							type="button"
+							class="rstep"
+							class:done={index < step}
+							class:active={index === step}
+							disabled={index > step || busy}
+							onclick={() => jump(index)}
+						>
+							<span class="num">
+								{#if index < step}
+									<Icon name="check" size="0.75rem" style="solid" />
+								{:else}
+									{index + 1}
+								{/if}
+							</span>
+							<span class="lbl">{entry.label}</span>
+						</button>
+					</li>
+				{/each}
+			</ol>
+		</ScrollableContainer>
 
 		<div class="pane">
 			{#if current}
@@ -162,7 +165,6 @@
 
 		@include below($bp-narrow) {
 			flex-direction: row;
-			overflow-x: auto;
 		}
 	}
 

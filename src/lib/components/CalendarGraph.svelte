@@ -20,6 +20,8 @@
 	import { onMount } from 'svelte';
 
 	import { t } from '../i18n.svelte';
+	import type { ScrollableController } from '../scrollable';
+	import ScrollableContainer from './ScrollableContainer.svelte';
 	import type { CalendarDay, CalendarDetail, CalendarPoint } from './calendargraph';
 
 	let {
@@ -103,7 +105,7 @@
 	let hovered: number | null = $state(null);
 	let cardEl: HTMLElement | undefined = $state();
 	let cellsEl: HTMLElement | undefined = $state();
-	let scrollerEl: HTMLElement | undefined = $state();
+	let scroller: ScrollableController | null = $state(null);
 
 	let card = $state({ left: 0, top: 0, ready: false });
 	let bump = $state(0);
@@ -345,8 +347,8 @@
 	$effect(() => {
 		void grid;
 
-		if (scrollerEl) {
-			scrollerEl.scrollLeft = scrollerEl.scrollWidth;
+		if (scroller) {
+			scroller.content.scrollLeft = scroller.content.scrollWidth;
 		}
 	});
 
@@ -390,7 +392,7 @@
 				{/each}
 			</div>
 
-			<div class="scroller" bind:this={scrollerEl}>
+			<ScrollableContainer horizontal class="scroller" bind:controller={scroller}>
 				<div class="months">
 					{#each grid.labels as label (label.column)}
 						<span style:grid-column-start={label.column + 1}>{months[label.month]}</span>
@@ -417,7 +419,7 @@
 						{/if}
 					{/each}
 				</div>
-			</div>
+			</ScrollableContainer>
 		</div>
 
 		{#if legend}
@@ -498,8 +500,8 @@
 		}
 	}
 
-	.scroller {
-		overflow-x: auto;
+	.cal :global(.scroller) {
+		min-width: 0;
 		padding-bottom: 0.25rem;
 	}
 

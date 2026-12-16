@@ -6,7 +6,14 @@ name: ci
 on:
   push:
     branches: [main]
+    paths-ignore: ['**/*.md', 'docs/**', 'LICENSE']
   pull_request:
+    paths-ignore: ['**/*.md', 'docs/**', 'LICENSE']
+
+# a newer push to the same branch supersedes a run still going
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
 
 permissions:
   contents: read
@@ -19,7 +26,14 @@ jobs:
 
       - uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version: 1.4.4
+
+      # Bun's package cache: an unchanged lockfile installs from it in seconds
+      - uses: actions/cache@v4
+        with:
+          path: ~/.bun/install/cache
+          key: bun-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+          restore-keys: bun-${{ runner.os }}-
 
       - name: Install
         run: bun install --frozen-lockfile
@@ -39,8 +53,21 @@ jobs:
       - name: Showcase build
         run: bun run build
 
+      # the browser download is the slowest step; it is cached per lockfile and
+      # only the system libraries it needs are installed on a hit
+      - id: browsers
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/ms-playwright
+          key: playwright-${{ runner.os }}-${{ hashFiles('bun.lock') }}
+
       - name: Browser
+        if: steps.browsers.outputs.cache-hit != 'true'
         run: bunx playwright install --with-deps chromium
+
+      - name: Browser libraries
+        if: steps.browsers.outputs.cache-hit == 'true'
+        run: bunx playwright install-deps chromium
 
       - name: Scenes
         run: bun run test:e2e

@@ -3,7 +3,7 @@
 
 import { tick } from 'svelte';
 import { AssertFailed, assertEqual, assertIs, assertNotNull } from './assert';
-import { driver, selectorFor, syntheticClick, syntheticHover, syntheticPress } from './driver';
+import { driver, selectorFor, syntheticClick, syntheticHover, syntheticPress, syntheticWheel } from './driver';
 import type { GroupDef, Report, SceneDef, StepContext, StepReport, StepStatus } from './types';
 
 /**
@@ -46,6 +46,8 @@ export class TestRunner {
 	stageError: string | null = $state(null);
 	running: boolean = $state(false);
 	autoplay: boolean = $state(false);
+	// after a scene's run, go on to the next scene
+	autoNextScene: boolean = $state(false);
 	delay: number = $state(500);
 	results: Record<string, StepResult> = $state({});
 	brokenGroups: Record<string, string> = $state({});
@@ -249,6 +251,19 @@ export class TestRunner {
 				await settle();
 			},
 
+			async wheel(target, deltaY) {
+				const element = resolve(target);
+				const real = driver();
+
+				if (real) {
+					await real.wheel(selectorFor(element), deltaY);
+				} else {
+					syntheticWheel(element, deltaY);
+				}
+
+				await settle();
+			},
+
 			assertEqual,
 			assertIs,
 			assertNotNull
@@ -299,40 +314,12 @@ export class TestRunner {
 				await sleep(this.delay);
 			}
 
-			let result: StepResult;
+			const result: StepResult = stop
+				? { status: 'skipped', message: 'an earlier step failed', ms: 0 }
+				: await this.execute(sceneId, group, index);
 
-			if (stop) {
-				result = { status: 'skipped', message: 'an earlier step failed', ms: 0 };
-			} else if (step.trusted && !driver()) {
-				result = { status: 'skipped', message: 'needs real input', ms: 0 };
-			} else {
-				this.record(sceneId, group.id, index, { status: 'running', ms: 0 });
-				this.pageErrors = [];
-
-				const started = performance.now();
-
-				try {
-					await step.run(this.context(this.groupState));
-					await tick();
-
-					result = this.pageErrors.length > 0
-						? { status: 'errored', message: this.pageErrors.join('\n'), ms: 0 }
-						: { status: 'passed', ms: 0 };
-				} catch (error) {
-					const message = error instanceof Error
-						? error.message
-						: String(error);
-
-					result = error instanceof AssertFailed
-						? { status: 'failed', message, ms: 0 }
-						: { status: 'errored', message, ms: 0 };
-				}
-
-				result.ms = Math.round(performance.now() - started);
-
-				if (result.status !== 'passed') {
-					stop = true;
-				}
+			if (result.status !== 'passed' && result.status !== 'skipped') {
+				stop = true;
 			}
 
 			this.record(sceneId, group.id, index, result);
@@ -340,8 +327,104 @@ export class TestRunner {
 		}
 	}
 
+	/** Run one step against the stage as it stands, marking it running meanwhile. */
+	private async execute(sceneId: string, group: GroupDef<unknown>, index: number): Promise<StepResult> {
+		const step = group.steps[index]!;
+
+		if (step.trusted && !driver()) {
+			return { status: 'skipped', message: 'needs real input', ms: 0 };
+		}
+
+		this.record(sceneId, group.id, index, { status: 'running', ms: 0 });
+		this.pageErrors = [];
+
+		const started = performance.now();
+		let result: StepResult;
+
+		try {
+			await step.run(this.context(this.groupState));
+			await tick();
+
+			result = this.pageErrors.length > 0
+				? { status: 'errored', message: this.pageErrors.join('\n'), ms: 0 }
+				: { status: 'passed', ms: 0 };
+		} catch (error) {
+			const message = error instanceof Error
+				? error.message
+				: String(error);
+
+			result = error instanceof AssertFailed
+				? { status: 'failed', message, ms: 0 }
+				: { status: 'errored', message, ms: 0 };
+		}
+
+		result.ms = Math.round(performance.now() - started);
+
+		return result;
+	}
+
+	/**
+	 * Run one step again, as the legacy page did on a click: against the stage
+	 * that is up, without remounting it, so a step can be retried in place. A
+	 * step of a group that is not on stage puts that group up first.
+	 */
+	async runStep(sceneId: string, groupIndex: number, index: number): Promise<void> {
+		const group = this.scenes.find((item) => item.id === sceneId)?.groups[groupIndex];
+
+		if (this.running || !group?.steps[index]) {
+			return;
+		}
+
+		this.running = true;
+
+		try {
+			if (sceneId !== this.sceneId || groupIndex !== this.groupIndex) {
+				await this.show(sceneId, groupIndex);
+			}
+
+			this.record(sceneId, group.id, index, await this.execute(sceneId, group, index));
+		} finally {
+			this.running = false;
+		}
+	}
+
+	/**
+	 * What a click on a group does, as on the legacy page: run that group, and
+	 * with autoplay on, the rest of the scene after it; with "next scene" on too,
+	 * every scene after this one.
+	 */
+	async play(sceneId: string, groupIndex = 0): Promise<Report> {
+		const at = this.scenes.findIndex((scene) => scene.id === sceneId);
+		const plan: [string, number][] = [];
+
+		for (let sceneIndex = at; sceneIndex < this.scenes.length; sceneIndex += 1) {
+			const scene = this.scenes[sceneIndex]!;
+			const first = sceneIndex === at ? groupIndex : 0;
+			const last = this.autoplay ? scene.groups.length : first + 1;
+
+			for (let index = first; index < last; index += 1) {
+				plan.push([scene.id, index]);
+			}
+
+			if (!this.autoplay || !this.autoNextScene) {
+				break;
+			}
+		}
+
+		return this.runPlan(plan);
+	}
+
 	/** Run a scene, or every scene, and return the report. */
 	async run(sceneId?: string): Promise<Report> {
+		const scenes = sceneId
+			? this.scenes.filter((scene) => scene.id === sceneId)
+			: this.scenes;
+
+		return this.runPlan(scenes.flatMap((scene) => scene.groups.map((_, index): [string, number] => [scene.id, index])), sceneId);
+	}
+
+	/** Run the listed groups in order and report on them. */
+	private async runPlan(plan: [string, number][], sceneId?: string): Promise<Report> {
 		const steps: StepReport[] = [];
 
 		if (this.running) {
@@ -351,14 +434,8 @@ export class TestRunner {
 		this.running = true;
 
 		try {
-			const scenes = sceneId
-				? this.scenes.filter((scene) => scene.id === sceneId)
-				: this.scenes;
-
-			for (const scene of scenes) {
-				for (let index = 0; index < scene.groups.length; index += 1) {
-					await this.runGroup(scene.id, index, steps);
-				}
+			for (const [scene, index] of plan) {
+				await this.runGroup(scene, index, steps);
 			}
 		} finally {
 			this.running = false;

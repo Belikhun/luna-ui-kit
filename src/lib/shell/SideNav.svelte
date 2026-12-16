@@ -3,6 +3,7 @@
 
 <script lang="ts">
 	import Icon from '../components/Icon.svelte';
+	import ScrollableContainer from '../components/ScrollableContainer.svelte';
 	import { t } from '../i18n.svelte';
 	import { tooltip } from '../tooltip.svelte';
 	import type { NavItem, NavSection } from './nav';
@@ -61,37 +62,39 @@
 		<Icon name={collapsed ? 'rightFromLine' : 'leftFromLine'} size="0.875rem" style="solid" />
 	</button>
 
-	<div class="list">
-		{#if !collapsed}
-			<div class="navhead"><a href={homeHref}>{title}</a></div>
-		{/if}
+	<ScrollableContainer class="scroll">
+		<div class="list">
+			{#if !collapsed}
+				<div class="navhead"><a href={homeHref}>{title}</a></div>
+			{/if}
 
-		{#each sections as section, index (index)}
-			{#if index > 0}<hr />{/if}
-			<div class="group">
-				{#if !collapsed}
-					<div class="gt">{section.title}</div>
-				{/if}
-				{#each section.items as item (item.href)}
-					<a
-						class="nl"
-						class:active={item === active}
-						href={item.href}
-						aria-current={item === active ? 'page' : undefined}
-						aria-label={collapsed ? item.label : undefined}
-						use:tooltip={{ content: () => (collapsed ? item.label : ''), position: 'right' }}
-						{...item.attrs}
-					>
-						<Icon name={item.icon} size="1rem" style="solid" />
-						{#if !collapsed}
-							<span class="label">{item.label}</span>
-							{#if item.soon}<span class="soon">{t('kit.shell.soon')}</span>{/if}
-						{/if}
-					</a>
-				{/each}
-			</div>
-		{/each}
-	</div>
+			{#each sections as section, index (index)}
+				{#if index > 0}<hr />{/if}
+				<div class="group">
+					{#if !collapsed}
+						<div class="gt">{section.title}</div>
+					{/if}
+					{#each section.items as item (item.href)}
+						<a
+							class="nl"
+							class:active={item === active}
+							href={item.href}
+							aria-current={item === active ? 'page' : undefined}
+							aria-label={collapsed ? item.label : undefined}
+							use:tooltip={{ content: () => (collapsed ? item.label : ''), position: 'right' }}
+							{...item.attrs}
+						>
+							<Icon name={item.icon} size="1rem" style="solid" />
+							{#if !collapsed}
+								<span class="label">{item.label}</span>
+								{#if item.soon}<span class="soon">{t('kit.shell.soon')}</span>{/if}
+							{/if}
+						</a>
+					{/each}
+				</div>
+			{/each}
+		</div>
+	</ScrollableContainer>
 </nav>
 
 <style lang="scss">
@@ -104,7 +107,13 @@
 		flex: none;
 		background: var(--bg-panel);
 		border-right: 0.1rem solid var(--border-nav);
-		overflow-y: auto;
+		display: flex;
+		flex-direction: column;
+
+		> :global(.scroll) {
+			flex: 1;
+			min-height: 0;
+		}
 
 		hr {
 			border: none;
@@ -125,6 +134,7 @@
 		position: absolute;
 		top: 1.9375rem;
 		right: 0.75rem;
+		z-index: 3;
 		transform: translateY(-50%);
 		display: inline-flex;
 		color: var(--text);

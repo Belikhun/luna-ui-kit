@@ -10,7 +10,7 @@
 	import { SCENES } from '$showcase/scenes';
 
 	/**
-	 * The showcase. Query: `?scene=<id>`, `?autoplay=1` (run a scene when it
+	 * The showcase. Query: `?scene=<id>`, `?autoplay=1` (play a scene when it
 	 * opens), `?delay=<ms>` between steps, `?ci=1` (nothing animates), and
 	 * `?logSteps=1` (the report also goes to localStorage `kit-tests:report`).
 	 * `window.__kitTests` is what the headless runner drives.
@@ -40,7 +40,7 @@
 
 		void runner.show(id, 0).then(() => {
 			if (runner.autoplay && !runner.running) {
-				void runner.run(id).then(persist);
+				void runner.play(id).then(persist);
 			}
 		});
 	}
@@ -83,4 +83,4 @@
 	});
 </script>
 
-<Runner {runner} />
+<Runner {runner} onreport={persist} />

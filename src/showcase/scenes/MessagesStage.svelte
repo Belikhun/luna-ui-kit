@@ -5,7 +5,7 @@
 	import { Btn, Flash, Notifications, Notify, tooltip, withNotification } from '$lib';
 	import type { MessagesState } from './messages.scene';
 
-	let { state }: { state: MessagesState } = $props();
+	let { state = $bindable() }: { state: MessagesState } = $props();
 
 	$effect(() => {
 		// cards belong to the page, not the stage: a fresh stage starts clean

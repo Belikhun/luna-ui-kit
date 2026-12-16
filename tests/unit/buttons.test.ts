@@ -26,7 +26,7 @@ describe('source scan', () => {
 			const source = readFileSync(file, 'utf8');
 
 			for (const match of source.matchAll(/<button\b([^>]*)>/g)) {
-				if (!/\stype=/.test(match[1]!)) {
+				if (!/\s(type=|\{type\})/.test(match[1]!)) {
 					untyped.push(`${file}: ${match[0].slice(0, 60)}`);
 				}
 			}

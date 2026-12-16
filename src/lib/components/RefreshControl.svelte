@@ -8,14 +8,18 @@
 	import Icon from './Icon.svelte';
 	import ContextMenu from './ContextMenu.svelte';
 	import DateTime from './DateTime.svelte';
-	import { REFRESH_INTERVALS, formatLastUpdated, loadInterval, saveInterval } from './refresh';
+	import { ACTIVE_REFRESH, PASSIVE_REFRESH, REFRESH_INTERVALS, formatLastUpdated, loadInterval, saveInterval, type RefreshReason } from './refresh';
 	import { t } from '../i18n.svelte';
 
 	/**
-	 * Refresh control: "Last updated <timestamp>" beside a split button -
+	 * Refresh control: "Last updated 3 minutes ago" beside a split button -
 	 * the round segment refreshes now, the caret segment picks the auto-refresh
 	 * interval (Off, 5 seconds … 15 minutes). The chosen interval is remembered
 	 * per storage key, and the timer restarts whenever it changes.
+	 *
+	 * An interval tick calls `onrefresh({ passive: true })` and the button
+	 * `onrefresh({ passive: false })`. A tick is skipped while the page is hidden
+	 * or the previous refresh has not settled, so ticks never pile up.
 	 */
 	let {
 		onrefresh,
@@ -23,7 +27,8 @@
 		loading = false,
 		storageKey
 	}: {
-		onrefresh: () => void | Promise<void>;
+		/** Runs a refresh; `reason.passive` is true for an interval tick (GUIDELINES, R5) */
+		onrefresh: (reason: RefreshReason) => void | Promise<void>;
 		/** epoch ms of the last successful load */
 		lastUpdated?: number | null;
 		loading?: boolean;
@@ -31,40 +36,46 @@
 		storageKey?: string;
 	} = $props();
 
-	/** how often the "Last updated" stamp is re-rendered on its own */
-	const STAMP_TICK_MS = 30_000;
-
 	// the remembered interval is read once: the key identifies the screen, and
 	// re-reading it would undo an interval the user just picked
 	let intervalMs = $state(untrack(() => loadInterval(storageKey)));
 	let menuOpen = $state(false);
 	let caretEl: HTMLButtonElement | undefined = $state();
 	let menu: ContextMenu | undefined = $state();
-	let tick = $state(0);
+
+	// an interval tick in flight: the screen's `loading` stays off the button, so a
+	// passive refresh neither spins nor disables anything
+	let ticking = $state(false);
+	const busy = $derived(loading && !ticking);
 
 	const label = $derived(
 		t(REFRESH_INTERVALS.find((interval) => interval.ms === intervalMs)?.label ?? 'kit.refresh.off')
 	);
 
-	const stamp = $derived.by(() => {
-		void tick;
-
-		return formatLastUpdated(lastUpdated);
-	});
+	// relative and live ("12 sec ago", "5 min ago"): the clock re-renders it
+	// exactly when its text changes; the full date is one click away
+	const stamp = $derived(formatLastUpdated(lastUpdated));
 
 	$effect(() => {
 		if (intervalMs <= 0) {
 			return;
 		}
 
-		const id = setInterval(() => void onrefresh(), intervalMs);
+		const id = setInterval(async () => {
+			if (ticking || loading || document.hidden) {
+				return;
+			}
 
-		return () => clearInterval(id);
-	});
+			ticking = true;
 
-	// keeps the relative part of the stamp honest while nothing else re-renders
-	$effect(() => {
-		const id = setInterval(() => tick++, STAMP_TICK_MS);
+			try {
+				await onrefresh(PASSIVE_REFRESH);
+			} catch {
+				// the screen reports its own failures; the next tick tries again
+			} finally {
+				ticking = false;
+			}
+		}, intervalMs);
 
 		return () => clearInterval(id);
 	});
@@ -100,10 +111,10 @@
 			class="seg now"
 			use:tooltip={{ content: t('kit.refresh.refreshNow') }}
 			aria-label={t('kit.refresh.refreshNow')}
-			disabled={loading}
-			onclick={() => void onrefresh()}
+			disabled={busy}
+			onclick={() => void onrefresh(ACTIVE_REFRESH)}
 		>
-			<Icon name="sync" size="0.875rem" spin={loading} />
+			<Icon name="sync" size="0.875rem" spin={busy} />
 		</button>
 		<button
 			type="button"

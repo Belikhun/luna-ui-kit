@@ -6,7 +6,7 @@
 	import type { MenusState } from './menus.scene';
 
 	// named `scene` here: a prop called `state` beside the `$state` rune reads as a store
-	let { state: scene }: { state: MenusState } = $props();
+	let { state: scene = $bindable() }: { state: MenusState } = $props();
 
 	let menu: ContextMenu | undefined = $state();
 

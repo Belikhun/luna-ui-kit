@@ -45,6 +45,6 @@ describe('Select', () => {
 		input.value = 'zzz';
 		input.dispatchEvent(new Event('input', { bubbles: true }));
 		await settle();
-		expect(document.querySelector('.none')?.textContent).toContain('zzz');
+		expect(document.querySelector('p.none')?.textContent).toContain('zzz');
 	});
 });

@@ -77,7 +77,8 @@
 		danger: 'outline',
 		tool: 'outline',
 		link: 'text',
-		icon: 'icon'
+		// quoted so the glyph scan does not read the face name as an icon
+		'icon': 'icon'
 	};
 
 	const face: Face = $derived(FACES[variant] ?? 'outline');

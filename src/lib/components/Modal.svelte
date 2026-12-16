@@ -5,6 +5,7 @@
 	import { tick, untrack, type Snippet } from 'svelte';
 	import { t } from '../i18n.svelte';
 	import Icon from './Icon.svelte';
+	import ScrollableContainer from './ScrollableContainer.svelte';
 	import { dismissFloating } from './contextmenu';
 
 	let {
@@ -128,7 +129,9 @@
 					</button>
 				{/if}
 			</div>
-			<div class="bd">{@render children()}</div>
+			<ScrollableContainer class="modal-body">
+				<div class="bd">{@render children()}</div>
+			</ScrollableContainer>
 			{#if footer}
 				<div class="ft">{@render footer()}</div>
 			{/if}
@@ -171,9 +174,13 @@
 		border-bottom: 0.1rem solid var(--border-divider);
 	}
 
+	.modal > :global(.modal-body) {
+		flex: 1 1 auto;
+		min-height: 0;
+	}
+
 	.bd {
 		padding: 1rem 1.25rem;
-		overflow-y: auto;
 
 		// Flash is built for the page-top flashbar, so it carries a trailing
 		// margin and no leading one. Mid-body that reads as the warning being

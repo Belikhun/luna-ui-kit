@@ -5,7 +5,7 @@
 	import { Btn, ButtonGroup, SplitBtn, TriangleBackground, type ContextMenuItem } from '$lib';
 	import type { ButtonsState } from './buttons.scene';
 
-	let { state }: { state: ButtonsState } = $props();
+	let { state = $bindable() }: { state: ButtonsState } = $props();
 
 	const VARIANTS = ['primary', 'normal', 'danger', 'link', 'icon', 'tool'] as const;
 	const COLORS = ['pink', 'green', 'blue', 'yellow', 'red', 'purple', 'dark'];

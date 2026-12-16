@@ -6,6 +6,7 @@
 	import { onDestroy } from 'svelte';
 	import { claimMenu, releaseMenu } from './contextmenu';
 	import Icon from './Icon.svelte';
+	import ScrollableContainer from './ScrollableContainer.svelte';
 
 	/**
 	 * Multi-value sibling of Select: same bordered field and fixed-position
@@ -172,22 +173,24 @@
 			tabindex="-1"
 			style="left: {pos.left}px; top: {pos.top}px; width: {pos.width}px"
 		>
-			{#each options as option (option.value)}
-				{@const picked = value.includes(option.value)}
-				<button
-					type="button"
-					class="opt"
-					class:picked
-					role="option"
-					aria-selected={picked}
-					onclick={() => pick(option.value)}
-				>
-					<span class="tick" class:on={picked}>
-						{#if picked}<Icon name="check" size="0.625rem" style="solid" />{/if}
-					</span>
-					<span class="otext">{option.label}</span>
-				</button>
-			{/each}
+			<ScrollableContainer class="opts" scrollout={false}>
+				{#each options as option (option.value)}
+					{@const picked = value.includes(option.value)}
+					<button
+						type="button"
+						class="opt"
+						class:picked
+						role="option"
+						aria-selected={picked}
+						onclick={() => pick(option.value)}
+					>
+						<span class="tick" class:on={picked}>
+							{#if picked}<Icon name="check" size="0.625rem" style="solid" />{/if}
+						</span>
+						<span class="otext">{option.label}</span>
+					</button>
+				{/each}
+			</ScrollableContainer>
 		</div>
 	{/if}
 </div>
@@ -272,12 +275,18 @@
 		box-shadow: var(--shadow-dropdown);
 		padding: 0;
 		z-index: var(--z-popover);
+		display: flex;
+		flex-direction: column;
 		max-height: 18rem;
-		overflow: hidden auto;
+		overflow: hidden;
 		animation: fadein 0.1s ease-out;
 	}
 
 	// opening below is the default, so an upward list is pulled up by its own height
+	.list > :global(.opts) {
+		flex: 0 1 auto;
+	}
+
 	.list.above {
 		transform: translateY(-100%);
 	}

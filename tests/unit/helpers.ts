@@ -1,7 +1,6 @@
 // Copyright (c) 2022-2026 Belikhun
 // @license MIT (see LICENSE at the repository root)
 
-import { afterEach } from 'bun:test';
 import { createRawSnippet, flushSync, mount, tick, unmount, type Component, type Snippet } from 'svelte';
 
 /** A mounted component and the element it lives in. */
@@ -13,7 +12,7 @@ export interface Rendered<P extends Record<string, unknown>> {
 const mounted: { component: Record<string, unknown>; target: HTMLElement }[] = [];
 
 /**
- * Mount a component into a fresh element on the body; `afterEach` removes it.
+ * Mount a component into a fresh element on the body; `cleanup` removes it.
  *
  * @param component the component to mount
  * @param props its props
@@ -74,7 +73,12 @@ export function text(content: string, tag = 'span'): Snippet {
 	return createRawSnippet(() => ({ render: () => `<${tag}>${content}</${tag}>` }));
 }
 
-afterEach(() => {
+/**
+ * Unmount everything `render` mounted and reset the page. The preload
+ * (`tests/setup.ts`) runs it after every test of every file; registered here,
+ * it would only cover the first file that imported this module.
+ */
+export function cleanup(): void {
 	for (const { component, target } of mounted.splice(0)) {
 		unmount(component);
 		target.remove();
@@ -82,4 +86,4 @@ afterEach(() => {
 
 	document.body.innerHTML = '';
 	localStorage.clear();
-});
+}

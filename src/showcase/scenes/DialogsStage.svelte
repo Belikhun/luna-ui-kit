@@ -5,7 +5,7 @@
 	import { Btn, ConfirmModal, FormGrid, ImageViewer, InfoPopover, Modal, Wizard, WizardModal, type WizardStep } from '$lib';
 	import type { DialogsState } from './dialogs.scene';
 
-	let { state }: { state: DialogsState } = $props();
+	let { state = $bindable() }: { state: DialogsState } = $props();
 
 	const swatch = (color: string, label: string): string =>
 		`data:image/svg+xml;utf8,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="320" height="200"><rect width="320" height="200" fill="${color}"/><text x="160" y="110" font-size="28" text-anchor="middle" fill="#fff" font-family="sans-serif">${label}</text></svg>`)}`;

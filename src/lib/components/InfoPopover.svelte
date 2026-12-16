@@ -9,6 +9,7 @@
 
 	import { FLOATING_DISMISS_EVENT } from './contextmenu';
 	import Icon from './Icon.svelte';
+	import ScrollableContainer from './ScrollableContainer.svelte';
 	import { stateStyle, type PopoverDetail } from './statusbadge';
 
 	/**
@@ -199,27 +200,29 @@
 			style:max-height={maxHeight ? `${maxHeight}px` : undefined}
 			onclick={(event) => event.stopPropagation()}
 		>
-			<span class="ptext">
-				{#if content}
-					{@render content()}
-				{/if}
-				{#each content ? [] : detailLines as line}
-					{#if typeof line === 'string'}
-						<span class="prow">{line}</span>
-					{:else}
-						{@const rowStyle = stateStyle(line.state)}
-						<span class="prow structured">
-							<span class="rico" style="color: {rowStyle.color}">
-								<Icon name={rowStyle.icon} spin={rowStyle.spin ?? false} size="0.875rem" />
-							</span>
-							<span class="rbody">
-								<span class="rlabel" class:heading={!!line.detail}>{line.label}</span>
-								{#if line.detail}<span class="rdetail">{line.detail}</span>{/if}
-							</span>
-						</span>
+			<ScrollableContainer class="ptext-scroll" scrollout={false}>
+				<span class="ptext">
+					{#if content}
+						{@render content()}
 					{/if}
-				{/each}
-			</span>
+					{#each content ? [] : detailLines as line}
+						{#if typeof line === 'string'}
+							<span class="prow">{line}</span>
+						{:else}
+							{@const rowStyle = stateStyle(line.state)}
+							<span class="prow structured">
+								<span class="rico" style="color: {rowStyle.color}">
+									<Icon name={rowStyle.icon} spin={rowStyle.spin ?? false} size="0.875rem" />
+								</span>
+								<span class="rbody">
+									<span class="rlabel" class:heading={!!line.detail}>{line.label}</span>
+									{#if line.detail}<span class="rdetail">{line.detail}</span>{/if}
+								</span>
+							</span>
+						{/if}
+					{/each}
+				</span>
+			</ScrollableContainer>
 			<button
 				type="button"
 				class="pclose"
@@ -286,7 +289,7 @@
 		line-height: 1.25rem;
 		letter-spacing: normal;
 		white-space: normal;
-		overflow-y: auto;
+		overflow: hidden;
 		z-index: var(--z-popover);
 		animation: fadein 0.1s ease-out;
 	}
@@ -297,6 +300,12 @@
 
 	.pop.wide {
 		width: 28rem;
+	}
+
+	.pop > :global(.ptext-scroll) {
+		flex: 1;
+		align-self: stretch;
+		min-width: 0;
 	}
 
 	.ptext {

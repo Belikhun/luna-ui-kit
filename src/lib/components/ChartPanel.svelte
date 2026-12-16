@@ -10,6 +10,7 @@
 	import Flash from './Flash.svelte';
 	import Icon from './Icon.svelte';
 	import Panel from './Panel.svelte';
+	import ScrollableContainer from './ScrollableContainer.svelte';
 	import Spinner from './Spinner.svelte';
 	import type { PopoverDetail } from './statusbadge';
 
@@ -18,7 +19,9 @@
 	 * chart's own height so nothing jumps: loading, nothing in the range (why,
 	 * and what makes data appear), failed (a `Flash` with Retry), and denied (the
 	 * action the account lacks; nothing is fetched). A reload keeps the previous
-	 * drawing at reduced opacity rather than flashing a spinner.
+	 * drawing at reduced opacity rather than flashing a spinner: once the panel
+	 * has settled (a chart or the empty state), a later `loading` keeps that view
+	 * on screen, dimmed, so an interval refresh never blanks it (GUIDELINES, R5).
 	 *
 	 * The title row carries the headline figure, the panel's own toggles
 	 * (`actions`), a button to the view behind the chart (`href`), and, with
@@ -86,6 +89,32 @@
 
 	let view: 'chart' | 'table' = $state('chart');
 
+	// The last settled view. A `loading` after it shows that view dimmed instead of
+	// the placeholder; only a first load, an error or a denial clears it.
+	let settled: 'ready' | 'empty' | null = $state(null);
+
+	$effect.pre(() => {
+		if (status === 'ready' || status === 'empty') {
+			settled = status;
+		} else if (status === 'error' || status === 'denied') {
+			settled = null;
+		}
+	});
+
+	const shown = $derived(status === 'loading' && settled !== null ? settled : status);
+	const dimmed = $derived(stale || (status === 'loading' && settled === 'ready'));
+
+	// screens pass the headline only while ready; a reload keeps the last one
+	let heldHeadline: string | undefined = $state(undefined);
+
+	$effect.pre(() => {
+		if (status !== 'loading') {
+			heldHeadline = headline;
+		}
+	});
+
+	const shownHeadline = $derived(status === 'loading' && settled !== null ? headline ?? heldHeadline : headline);
+
 	const deniedParts = $derived(
 		(deniedScope === 'console'
 			? t('kit.chart.deniedConsole', { action: '\u0000' })
@@ -97,13 +126,13 @@
 <div class="chart-panel" data-guide={guide} aria-busy={status === 'loading' || stale}>
 	<Panel {title} {info} {description} fill>
 		{#snippet actions()}
-			{#if headline && status === 'ready'}
-				<span class="headline">{headline}</span>
+			{#if shownHeadline && shown === 'ready'}
+				<span class="headline">{shownHeadline}</span>
 			{/if}
-			{#if panelActions && status === 'ready'}
+			{#if panelActions && shown === 'ready'}
 				{@render panelActions()}
 			{/if}
-			{#if table && status === 'ready'}
+			{#if table && shown === 'ready'}
 				<Btn
 					variant="icon"
 					icon={view === 'chart' ? 'table' : 'chartLine'}
@@ -111,24 +140,24 @@
 					onclick={() => (view = view === 'chart' ? 'table' : 'chart')}
 				/>
 			{/if}
-			{#if href && status !== 'denied'}
+			{#if href && shown !== 'denied'}
 				<Btn icon={hrefIcon} {href}>{hrefLabel ?? t('kit.chart.view')}</Btn>
 			{/if}
 		{/snippet}
 
-		{#if status === 'loading'}
+		{#if shown === 'loading'}
 			<div class="placeholder" style:height="{height}rem">
 				<Spinner size="1.25rem" />
 				<span>{t('kit.chart.loading')}</span>
 			</div>
-		{:else if status === 'error'}
+		{:else if shown === 'error'}
 			<div class="placeholder error" style:height="{height}rem">
 				<Flash kind="error">{error ?? t('kit.chart.failed')}</Flash>
 				{#if onretry}
 					<Btn icon="arrowRotateRight" onclick={onretry}>{t('kit.chart.retry')}</Btn>
 				{/if}
 			</div>
-		{:else if status === 'empty'}
+		{:else if shown === 'empty'}
 			<div class="placeholder" style:height="{height}rem">
 				<span class="glyph"><Icon name="chartLine" /></span>
 				<span class="why">{emptyTitle ?? t('kit.chart.noSamples')}</span>
@@ -136,7 +165,7 @@
 					<span class="how">{emptyText}</span>
 				{/if}
 			</div>
-		{:else if status === 'denied'}
+		{:else if shown === 'denied'}
 			<div class="placeholder" style:height="{height}rem">
 				<span class="glyph"><Icon name="lock" /></span>
 				<span class="why">{deniedParts[0]}<code>{deniedAction ?? ''}</code>{deniedParts[1] ?? ''}</span>
@@ -145,9 +174,9 @@
 				{/if}
 			</div>
 		{:else}
-			<div class="body" class:stale>
+			<div class="body" class:stale={dimmed}>
 				{#if view === 'table' && table}
-					<div class="table-view">{@render table()}</div>
+					<ScrollableContainer class="table-view">{@render table()}</ScrollableContainer>
 				{:else}
 					{@render children()}
 				{/if}
@@ -232,9 +261,8 @@
 		}
 	}
 
-	.table-view {
+	.body > :global(.table-view) {
 		max-height: 20rem;
-		overflow: auto;
 	}
 
 	.footer {

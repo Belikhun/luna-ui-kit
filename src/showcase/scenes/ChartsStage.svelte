@@ -19,7 +19,7 @@
 	import { calendarPoints, series } from './fake';
 	import type { ChartsState } from './charts.scene';
 
-	let { state }: { state: ChartsState } = $props();
+	let { state = $bindable() }: { state: ChartsState } = $props();
 
 	const cpu: Series = series('cpu', 'percent', 1, 40, 25);
 	const memory: Series = series('memory', 'percent', 2, 60, 10);

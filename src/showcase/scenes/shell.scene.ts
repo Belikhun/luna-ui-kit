@@ -3,6 +3,7 @@
 
 import { kitConfig, TooltipState } from '$lib';
 import { defineGroup, defineScene } from '../framework/types';
+import FrameStage from './FrameStage.svelte';
 import ShellStage from './ShellStage.svelte';
 
 /** What the shell stage renders from. */
@@ -14,7 +15,7 @@ export interface ShellState {
 
 const state = (): ShellState => ({ path: '/apps/web/settings', collapsed: false, toggles: 0 });
 
-/** Reads the page shell's remembered menu state. */
+/** Reads the frame's remembered menu state. */
 function remembered(): string | null {
 	try {
 		return localStorage.getItem(`${kitConfig().storagePrefix}.nav.collapsed`);
@@ -114,7 +115,7 @@ export default defineScene({
 		defineGroup({
 			id: 'frame',
 			name: 'Page frame',
-			stage: ShellStage,
+			stage: FrameStage,
 			state,
 			steps: [
 				{

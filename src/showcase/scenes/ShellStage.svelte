@@ -5,7 +5,7 @@
 	import { activeItem, buildCrumbs, Crumbs, SideNav, type NavSection } from '$lib';
 	import type { ShellState } from './shell.scene';
 
-	let { state }: { state: ShellState } = $props();
+	let { state = $bindable() }: { state: ShellState } = $props();
 
 	const sections: NavSection[] = [
 		{
@@ -65,8 +65,8 @@
 		display: flex;
 		height: 24rem;
 		width: fit-content;
-		border: 1px solid var(--border-nav);
-		border-radius: var(--radius-md);
+		border: var(--hairline) solid var(--border-nav);
+		border-radius: var(--radius-container);
 		overflow: hidden;
 	}
 </style>
