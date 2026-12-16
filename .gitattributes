@@ -1,0 +1,20 @@
+* text=auto eol=crlf
+
+# Consumed by linux tooling that hands the bytes straight to a shell: a GitHub
+# Actions `run:` block becomes a script file, and CRLF there fails as
+# "command not found: bun\r". These stay LF, everything else stays CRLF.
+.github/**/*.yml text eol=lf
+.github/**/*.yaml text eol=lf
+Dockerfile text eol=lf
+.dockerignore text eol=lf
+*.sh text eol=lf
+tests/e2e/**/*.sh text eol=lf
+
+*.png binary
+*.webp binary
+*.jpg binary
+*.gif binary
+*.woff2 binary
+*.ttf binary
+*.gz binary
+*.tgz binary
