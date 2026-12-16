@@ -1,0 +1,175 @@
+// Copyright (c) 2022-2026 Belikhun
+// @license MIT (see LICENSE at the repository root)
+
+// The design tokens: the dark theme every component is drawn against, and the
+// print set. The colours and metrics are the reference values the components
+// are built for; an app overrides one on `:root` after this file, and adds its
+// own (brand colours, domain tints) beside them.
+// Primary font: Albula Pro (fonts/AlbulaPro). Icons: Font Awesome via <icon data-icon>.
+
+:root {
+	--font: 'Albula Pro', 'Helvetica Neue', Roboto, Arial, sans-serif;
+	--font-mono: 'JetBrains Mono', 'Fira Code', Menlo, Consolas, 'DejaVu Sans Mono', monospace;
+
+	--bg-body: #0f141a;
+	--bg-nav: #000716;
+	--bg-nav-side: #1b232d;
+	--bg-panel: #161d26;
+	--bg-panel-raised: #1a2330;
+	--bg-table-header: #131920;
+	--bg-input: #0f1b2a;
+	--bg-hover: #232b37;
+	--bg-selected: #001129;
+	--bg-dropdown: #1b232d;
+	--bg-terminal: #0b0f14;
+	--bg-track: #47546a;
+	--bg-bar: #213a59;
+
+	--border: #414d5c;
+	--border-divider: #232b37;
+	--border-drawer: #464650;
+	--border-input: #7d8998;
+
+	// console chrome (top nav, breadcrumb strip, side nav) and select triggers
+	// run on their own, lighter divider token than the in-panel one
+	--border-nav: #424650;
+	--border-field: #656871;
+
+	--text: #c6c6cd;
+	--text-heading: #dedee3;
+	--text-secondary: #a4a4ad;
+	--text-label: #b4b4bb;
+	--text-disabled: #5f6b7a;
+
+	--link: #42b4ff;
+	--link-hover: #89bdee;
+	--success: #2bb534;
+	--error: #ff7a7a;
+	--warning: #e0ca57;
+	--info: #42b4ff;
+
+	--primary: #ff9900;
+	--primary-hover: #ffb84d;
+	--primary-text: #0f141a;
+
+
+
+
+	// charts. The categorical slots are the dataviz method's dark steps, in the
+	// order that keeps adjacent series apart under colour blindness; validated
+	// against --bg-panel (worst adjacent CVD ΔE 8.4, every slot above 3:1). A
+	// series keeps its slot when others are filtered out: colour follows the
+	// series, never its rank
+	--chart-1: #3987e5;
+	--chart-2: #d95926;
+	--chart-3: #199e70;
+	--chart-4: #c98500;
+	--chart-5: #d55181;
+	--chart-6: #008300;
+	--chart-7: #9085e9;
+	--chart-8: #e66767;
+
+	// an ordered set (p50, p95, p99): one hue, darker to lighter, so the eye
+	// reads the order without a legend; the darkest still clears 3:1
+	--chart-ordinal-1: #2a78d6;
+	--chart-ordinal-2: #6da7ec;
+	--chart-ordinal-3: #b7d3f6;
+
+	// what a value *means* (a 5xx, a down day) wears the console's status
+	// colours; 3xx and "other" are the de-emphasis grey
+	--chart-good: var(--success);
+	--chart-warning: var(--warning);
+	--chart-serious: #ec835a;
+	--chart-critical: var(--error);
+	--chart-muted: #5f6b7a;
+
+	// magnitude on a grid (calendar cells): one hue from the empty cell up
+	--chart-seq-low: var(--bg-hover);
+	--chart-seq-high: #3987e5;
+
+	// furniture: recessive hairlines one step off the panel
+	--chart-surface: var(--bg-panel);
+	--chart-grid: #232b37;
+	--chart-axis: #414d5c;
+	--chart-ink: var(--text-secondary);
+	// hazard tape for a stretch nobody measured
+	--chart-gap: color-mix(in srgb, var(--warning) 30%, transparent);
+	--chart-gap-alt: color-mix(in srgb, var(--bg-nav) 55%, transparent);
+	--chart-selection: rgba(66, 180, 255, 0.14);
+
+	// control metrics: 28px controls, 20px pill radius, 2px control borders
+	--control-h: 1.75rem;
+	--radius-container: 1rem;
+	--radius-button: 1.25rem;
+	--radius-input: 0.5rem;
+	--border-control: 0.125rem;
+
+	// exactly one CSS pixel: the only width that renders identically at every
+	// column boundary. 0.1rem (1.6px) resolves to a different number of device
+	// pixels depending on where the edge falls, so rules drawn with it look
+	// uneven across a table header. Use it only for single-pixel rules.
+	--hairline: 0.0625rem;
+
+	--shadow-dropdown: 0 0.25rem 1.25rem 0.1rem rgba(0, 7, 22, 0.7);
+	--shadow-panel: 0 0.1rem 0.5rem 0.1rem rgba(0, 7, 22, 0.6);
+	// the shade laid over the page under a spotlight or a modal
+	--scrim: rgba(0, 7, 22, 0.55);
+	--focus-ring: 0 0 0 0.125rem var(--link);
+
+	// one stacking scale for the whole console; everything that floats must
+	// pick a step from here, so popovers never end up under the split panel
+	--z-sticky: 2;
+	--z-split-panel: 840;
+	--z-shell: 850;
+	--z-popover: 870;
+	--z-menu: 900;
+	--z-modal: 1000;
+	--z-tooltip: 1100;
+
+	--nav-w: 13.75rem;
+	--split-bottom: 0rem;
+	--split-right: 0rem;
+}
+
+// Paper. The kit is dark only; a printed report is ink on white, so a report
+// page sets `data-theme="print"` while the browser prints, and the
+// print media query carries the same set for a print started any other way.
+// The chart status colours and categorical slots stay, darkened only where
+// they would vanish on white.
+@mixin print-tokens {
+	--bg-body: #ffffff;
+	--bg-panel: #ffffff;
+	--bg-panel-raised: #ffffff;
+	--bg-table-header: #f2f3f5;
+	--bg-hover: #eef0f3;
+	--bg-track: #d5d9df;
+	--bg-bar: #dce6f2;
+	--border: #9aa3ad;
+	--border-divider: #d5d9df;
+	--text: #1b1f24;
+	--text-heading: #000000;
+	--text-secondary: #4a525c;
+	--text-label: #333a42;
+	--text-disabled: #8a929c;
+	--link: #0b5cad;
+	--success: #1d7f25;
+	--error: #c62828;
+	--warning: #9a7b00;
+	--chart-surface: #ffffff;
+	--chart-grid: #e3e6ea;
+	--chart-axis: #9aa3ad;
+	--chart-ink: #4a525c;
+	--chart-muted: #8a929c;
+	--chart-seq-low: #eef0f3;
+	--shadow-panel: none;
+}
+
+:root[data-theme='print'] {
+	@include print-tokens;
+}
+
+@media print {
+	:root {
+		@include print-tokens;
+	}
+}
