@@ -4,23 +4,29 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 
-	/** Joins child buttons into one pill: inner corners squared, thin separators between segments. */
-	let { children }: { children: Snippet } = $props();
+	/**
+	 * Buttons that belong together joined into one pill: inner corners
+	 * squared, a hairline seam between segments (reload with hard reload,
+	 * import with export). A segment is a `Btn` or anything wrapping one (a
+	 * tooltip span).
+	 */
+	let { children, label }: { children: Snippet; label?: string } = $props();
 </script>
 
-<span class="btn-group">{@render children()}</span>
+<span class="btn-group" role="group" aria-label={label}>{@render children()}</span>
 
 <style lang="scss">
 	.btn-group {
 		display: inline-flex;
-		flex-direction: row;
 		align-items: stretch;
-		gap: 0;
 		isolation: isolate;
 
-		// Squared inner corners, outer pill shape kept. The segments are Btn/SplitBtn
-		// instances, so every selector has to reach through :global; and a segment is
-		// either the child itself or a .btn inside it.
+		> :global(*) {
+			display: inline-flex;
+		}
+
+		// the segments are other components, so every selector reaches through
+		// :global; a segment is either the button itself or a span around one
 		> :global(*:not(:first-child)),
 		> :global(*:not(:first-child) .btn),
 		> :global(.btn:not(:first-child)) {
@@ -35,9 +41,9 @@
 			border-bottom-right-radius: 0;
 		}
 
-		// collapse doubled borders between segments
+		// the seam: a hairline of the page between two segments
 		> :global(*:not(:first-child)) {
-			margin-left: -0.125rem;
+			margin-left: var(--hairline);
 		}
 	}
 </style>

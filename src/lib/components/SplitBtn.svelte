@@ -4,16 +4,19 @@
 <script lang="ts">
 	import { tooltip } from '../tooltip.svelte';
 	import { t } from '../i18n.svelte';
-	import Icon from './Icon.svelte';
+	import Btn from './Btn.svelte';
+	import ButtonGroup from './ButtonGroup.svelte';
 	import ContextMenu from './ContextMenu.svelte';
+	import TriangleBackground from './TriangleBackground.svelte';
 	import type { ContextMenuItem } from './contextmenu';
 
 	/**
-	 * Split button: one pill whose left half runs the default action and whose
-	 * right half opens a menu of the alternatives. Use it where one verb is the
-	 * obvious one and the others are variants of it (install → upload a file,
-	 * or fetch it from a provider); a plain Dropdown would hide the common
-	 * case behind a click.
+	 * Split button: the left half runs the usual action, the caret on the
+	 * right opens the alternatives ("Create": create, or from a template, or
+	 * import). Use it where one verb is the obvious one and the others are
+	 * variants of it; a plain Dropdown would hide the common case behind a
+	 * click. Both halves wear `Btn`'s faces; a primary one carries a single
+	 * triangle field across the whole pill.
 	 */
 	let {
 		label,
@@ -21,7 +24,7 @@
 		menu,
 		primary = false,
 		disabled = false,
-		loading = false,
+		loading = $bindable(false),
 		title,
 		onclick
 	}: {
@@ -32,14 +35,17 @@
 		primary?: boolean;
 		disabled?: boolean;
 		loading?: boolean;
+		/** the reason a disabled button gives, through the kit tooltip */
 		title?: string;
-		/** the default action; the left half */
-		onclick: () => void;
+		/** the usual action; the left half */
+		onclick: (event: MouseEvent) => unknown;
 	} = $props();
 
 	let open = $state(false);
-	let caret: HTMLButtonElement | undefined = $state();
+	let anchor: HTMLElement | undefined = $state();
 	let panel: ContextMenu | undefined = $state();
+
+	const variant = $derived(primary ? 'primary' : 'normal');
 
 	async function toggle(event: MouseEvent): Promise<void> {
 		event.stopPropagation();
@@ -51,135 +57,83 @@
 			return;
 		}
 
+		if (!anchor) {
+			return;
+		}
+
 		open = true;
 
-		await panel?.openAtElement(caret!, 'bottom', 4);
+		// the menu lines up with the whole pill, not just the caret
+		await panel?.openAtElement(anchor, 'bottom', 4);
 	}
 </script>
 
-<!-- the reason a disabled button gives, through the kit tooltip on the wrapper, as Dropdown does -->
-<div class="split" class:primary class:disabled use:tooltip={{ content: title ?? '' }}>
-	<button class="main" {disabled} onclick={onclick}>
-		{#if loading}
-			<Icon name="rotate" spin />
-		{:else if icon}
-			<Icon name={icon} />
-		{/if}
-		<span>{label}</span>
-	</button>
-	<span class="rule"></span>
-	<button
-		bind:this={caret}
-		class="more"
-		class:open
-		{disabled}
-		aria-label={t('kit.splitBtn.moreOptions', { label })}
-		onpointerdown={(event) => event.stopPropagation()}
-		onclick={toggle}
-	>
-		<span class="chev" class:flip={open}><Icon name="caretDown" size="0.75rem" /></span>
-	</button>
+<span
+	class="split"
+	class:primary
+	class:tri-host={primary && !disabled}
+	class:disabled
+	bind:this={anchor}
+	use:tooltip={{ content: title ?? '' }}
+	onpointerdown={(event) => event.stopPropagation()}
+>
+	{#if primary}
+		<TriangleBackground count={3} style="border" hoverable scale={1.6} speed={16} />
+	{/if}
+	<ButtonGroup>
+		<Btn {variant} triangles={false} {icon} {disabled} bind:loading {onclick}>{label}</Btn>
+		<Btn
+			{variant}
+			triangles={false}
+			icon="caretDown"
+			pressed={open}
+			disabled={disabled || loading}
+			label={t('kit.splitBtn.moreOptions', { label })}
+			onclick={toggle}
+		/>
+	</ButtonGroup>
 	<ContextMenu bind:this={panel} items={menu} onclose={() => (open = false)} />
-</div>
+</span>
 
 <style lang="scss">
-	// the two halves share one border and one radius, so the control reads as a
-	// single button with a seam rather than two buttons side by side
 	.split {
 		position: relative;
 		display: inline-flex;
-		align-items: stretch;
-		height: var(--control-h);
-		border: var(--border-control) solid var(--link);
 		border-radius: var(--radius-button);
-		background: transparent;
-		color: var(--link);
-		overflow: hidden;
-	}
 
-	button {
-		display: inline-flex;
-		align-items: center;
-		justify-content: center;
-		gap: 0.5rem;
-		border: none;
-		background: transparent;
-		color: inherit;
-		font-family: var(--font);
-		font-size: 0.875rem;
-		font-weight: 700;
-		line-height: 1.25rem;
-		cursor: pointer;
-		white-space: nowrap;
-
-		&:disabled {
-			cursor: not-allowed;
-		}
-
-		&:focus-visible {
-			@include focus-ring;
-
-			// the ring would be clipped by the wrapper's overflow, so it is drawn
-			// inside the seam instead
-			outline-offset: -0.125rem;
-		}
-	}
-
-	.main {
-		padding: 0 0.875rem;
-	}
-
-	.more {
-		padding: 0 0.5rem;
-	}
-
-	.chev {
-		display: inline-flex;
-		transition: transform 0.12s;
-
-		&.flip {
-			transform: rotate(180deg);
-		}
-	}
-
-	// the seam: a hairline in the border's own colour
-	.rule {
-		width: var(--hairline);
-		background: var(--link);
-		flex: none;
-	}
-
-	.split:not(.disabled) button:hover,
-	.split:not(.disabled) .more.open {
-		background: color-mix(in srgb, var(--link) 12%, transparent);
-	}
-
-	.split.primary {
-		background: var(--primary);
-		border-color: var(--primary);
-		color: var(--primary-text);
-
-		.rule {
-			background: color-mix(in srgb, var(--primary-text) 25%, transparent);
-		}
-
-		&:not(.disabled) button:hover,
-		&:not(.disabled) .more.open {
-			background: var(--primary-hover);
-		}
-	}
-
-	.split.disabled {
-		border-color: var(--text-disabled);
-		color: var(--text-disabled);
-
-		.rule {
-			background: var(--text-disabled);
+		// the caret half is a narrow tab, and does not shrink on its own when pressed
+		:global(.btn-group > .btn:last-child) {
+			padding-left: 0.5rem;
+			padding-right: 0.625rem;
+			transform: none;
 		}
 
 		&.primary {
-			background: var(--border-divider);
-			border-color: var(--border-divider);
+			overflow: hidden;
+			isolation: isolate;
+
+			// the field behind both halves shows through them
+			:global(.btn) {
+				background-color: transparent;
+			}
+
+			:global(.btn:not(:disabled):hover) {
+				filter: none;
+				background-color: color-mix(in srgb, var(--primary-text) 10%, transparent);
+			}
+
+			:global(.btn-group) {
+				position: relative;
+				z-index: 1;
+			}
+		}
+
+		&.primary.disabled {
+			filter: brightness(0.6);
+
+			:global(.btn:disabled) {
+				filter: none;
+			}
 		}
 	}
 </style>
