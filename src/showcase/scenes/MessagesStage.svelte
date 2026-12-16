@@ -47,8 +47,8 @@
 	</div>
 
 	<div class="row" data-part="actions">
-		<span data-kit-target="raise"><Btn onclick={raise}>Raise three cards</Btn></span>
-		<span data-kit-target="job"><Btn onclick={job}>Run a job</Btn></span>
+		<span data-part="raise"><Btn onclick={raise}>Raise three cards</Btn></span>
+		<span data-part="job"><Btn onclick={job}>Run a job</Btn></span>
 		<span class="hint" data-part="hint" use:tooltip={{ content: 'A hint from the kit tooltip', position: 'bottom' }}>Hover for a hint</span>
 	</div>
 </div>

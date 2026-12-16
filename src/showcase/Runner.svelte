@@ -64,7 +64,7 @@
 		<div class="field" bind:this={runner.field} data-scene={runner.sceneId} data-group={runner.group?.id}>
 			{#key runner.mountKey}
 				<svelte:boundary onerror={(error) => runner.stageFailed(error)}>
-					{#if runner.group}
+					{#if runner.group && runner.groupState !== null}
 						{@const Stage = runner.group.stage}
 						<Stage state={runner.groupState} />
 					{/if}

@@ -51,7 +51,7 @@ export default defineScene({
 				{
 					name: 'raise three cards',
 					async run(ctx) {
-						await ctx.click('[data-kit-target="raise"] button');
+						await ctx.click('[data-part="raise"] button');
 						ctx.assertEqual('cards', Notifications.ordered.length, 3);
 						ctx.assertIs('drawn', document.querySelectorAll('.flashbar .flash').length > 0);
 					}
@@ -75,7 +75,7 @@ export default defineScene({
 					name: 'a job settles to success',
 					async run(ctx) {
 						Notifications.clear();
-						await ctx.click('[data-kit-target="job"] button');
+						await ctx.click('[data-part="job"] button');
 						await ctx.wait(300);
 						ctx.assertIs('built', ctx.state.built);
 						ctx.assertEqual('level', Notifications.ordered[0]?.level, 'success');
