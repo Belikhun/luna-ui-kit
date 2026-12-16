@@ -11,7 +11,7 @@ How the kit's components are tested, what each test layer is for, and what a new
 |---|---|---|
 | Unit | `tests/unit/*.test.ts`, `bun test` under happy-dom | Pure logic (formatting, matching, menus, crumbs, deltas) and the DOM contract of a component: the roles, names and `aria-*` it renders, what a click or a key does to its props and callbacks |
 | Scenes | `src/showcase/scenes/*`, run in a real browser | Behaviour on the same page people look at: each scene mounts its components on a stage and steps through them (click, type, keys, hover). `bun run test:e2e` runs every scene headless |
-| Visual | `test-results/<scene>.png`, uploaded by CI | One full-page screenshot per scene after its steps. A person or a reviewing agent looks at them; 0.1.0 has no pixel diff |
+| Visual | `test-results/<scene>.png`, uploaded by CI | One full-page screenshot per scene after its steps. A person or a reviewing agent looks at them; 1.0.0 has no pixel diff |
 
 `tests/setup.ts` is preloaded by `bunfig.toml`: it registers happy-dom and a Bun plugin that compiles `.svelte` files and `.svelte.ts` modules with the Svelte compiler (styles are dropped). `bun test` must run with `--conditions browser`, which `bun run test` passes; without it Svelte resolves its server build and `mount` throws. Helpers live in `tests/unit/helpers.ts`: `render(component, props)`, `click`, `press`, `settle`, `text` (a text snippet for `children`); everything mounted is removed after each test, and `localStorage` is cleared.
 

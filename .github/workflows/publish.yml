@@ -54,7 +54,10 @@ jobs:
       - name: Showcase build
         run: bun run build
 
+      # bun reads the token for a named registry from .npmrc, not from NPM_CONFIG_TOKEN
       - name: Publish
-        run: bun publish --registry https://npm.pkg.github.com
+        run: |
+          echo '//npm.pkg.github.com/:_authToken=${NODE_AUTH_TOKEN}' > .npmrc
+          bun publish
         env:
-          NPM_CONFIG_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

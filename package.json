@@ -1,6 +1,6 @@
 {
 	"name": "@belikhun/luna-ui-kit",
-	"version": "0.1.0",
+	"version": "1.0.0",
 	"description": "Svelte 5 components, styles and fonts for dark operator consoles.",
 	"type": "module",
 	"license": "MIT",
