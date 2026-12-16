@@ -1,0 +1,40 @@
+# Copyright (c) 2022-2026 Belikhun
+# @license MIT (see LICENSE at the repository root)
+
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Type check
+        run: bun run check
+
+      - name: Language keys
+        run: bun run langcheck
+
+      - name: Unit tests
+        run: bun run test
+
+      - name: Package
+        run: bun run package
+
+      - name: Showcase build
+        run: bun run build

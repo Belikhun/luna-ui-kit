@@ -1,0 +1,53 @@
+# Copyright (c) 2022-2026 Belikhun
+# @license MIT (see LICENSE at the repository root)
+
+name: publish
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+  packages: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: latest
+
+      - name: Version matches the tag
+        run: |
+          version=$(bun -e 'console.log((await Bun.file("package.json").json()).version)')
+          if [ "v$version" != "$GITHUB_REF_NAME" ]; then
+            echo "package.json is $version, the tag is $GITHUB_REF_NAME"
+            exit 1
+          fi
+
+      - name: Install
+        run: bun install --frozen-lockfile
+
+      - name: Type check
+        run: bun run check
+
+      - name: Language keys
+        run: bun run langcheck
+
+      - name: Unit tests
+        run: bun run test
+
+      - name: Package
+        run: bun run package
+
+      - name: Showcase build
+        run: bun run build
+
+      - name: Publish
+        run: bun publish --registry https://npm.pkg.github.com
+        env:
+          NPM_CONFIG_TOKEN: ${{ secrets.GITHUB_TOKEN }}
