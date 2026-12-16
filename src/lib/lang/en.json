@@ -130,8 +130,10 @@
 			"pickFirst": "Select a row first"
 		},
 		"shell": {
+			"breadcrumbs": "Breadcrumbs",
 			"collapse": "Collapse",
-			"expand": "Expand"
+			"expand": "Expand",
+			"soon": "Soon"
 		},
 		"splitBtn": {
 			"moreOptions": "{label}: more options"

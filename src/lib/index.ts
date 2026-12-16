@@ -59,9 +59,17 @@ export { default as StatusBadge } from './components/StatusBadge.svelte';
 export { default as Tabs } from './components/Tabs.svelte';
 export { default as TimeSeriesChart } from './components/TimeSeriesChart.svelte';
 export { default as Toggle } from './components/Toggle.svelte';
+export { default as TriangleBackground } from './components/TriangleBackground.svelte';
 export { default as TooltipHost } from './components/TooltipHost.svelte';
 export { default as Wizard } from './components/Wizard.svelte';
 export { default as WizardModal } from './components/WizardModal.svelte';
+
+// the console frame
+export { default as ConsoleShell } from './shell/ConsoleShell.svelte';
+export { default as SideNav } from './shell/SideNav.svelte';
+export { default as Crumbs } from './shell/Crumbs.svelte';
+export * from './shell/nav';
+export * from './shell/crumbs';
 
 // services and settings
 export * from './config';
@@ -72,6 +80,7 @@ export * from './crumbs.svelte';
 export * from './chartgroup.svelte';
 export * from './clipboard';
 export * from './keys';
+export * from './palette';
 export * from './format';
 export * from './resourceid';
 export * from './search/match';

@@ -130,8 +130,10 @@
 			"pickFirst": "Hãy chọn một dòng trước"
 		},
 		"shell": {
+			"breadcrumbs": "Đường dẫn",
 			"collapse": "Thu gọn",
-			"expand": "Mở rộng"
+			"expand": "Mở rộng",
+			"soon": "Sắp có"
 		},
 		"splitBtn": {
 			"moreOptions": "{label}: thêm tùy chọn"
