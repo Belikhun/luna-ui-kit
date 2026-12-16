@@ -68,6 +68,8 @@
 	}
 </script>
 
+<!-- the pointerdown only keeps the press from reaching the menu's outside-click check -->
+<!-- svelte-ignore a11y_no_static_element_interactions -->
 <span
 	class="split"
 	class:primary

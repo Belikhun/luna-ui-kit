@@ -108,6 +108,7 @@
 			{#each steps as entry, index (entry.id)}
 				<li>
 					<button
+						type="button"
 						class="rstep"
 						class:done={index < step}
 						class:active={index === step}

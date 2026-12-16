@@ -221,6 +221,7 @@
 				{/each}
 			</span>
 			<button
+				type="button"
 				class="pclose"
 				aria-label={t('kit.common.close')}
 				onclick={(event) => {

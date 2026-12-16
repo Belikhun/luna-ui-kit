@@ -96,6 +96,7 @@
 	</span>
 	<div class="split">
 		<button
+			type="button"
 			class="seg now"
 			use:tooltip={{ content: t('kit.refresh.refreshNow') }}
 			aria-label={t('kit.refresh.refreshNow')}
@@ -105,6 +106,7 @@
 			<Icon name="sync" size="0.875rem" spin={loading} />
 		</button>
 		<button
+			type="button"
 			bind:this={caretEl}
 			class="seg caret"
 			class:open={menuOpen}

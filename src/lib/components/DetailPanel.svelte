@@ -160,6 +160,7 @@
 			{/if}
 			{#if actions && !collapsed}{@render actions()}{/if}
 			<button
+				type="button"
 				class="tool"
 				title={location === 'bottom' ? t('kit.detail.dockRight') : t('kit.detail.dockBottom')}
 				onclick={() => (location = location === 'bottom' ? 'right' : 'bottom')}
@@ -167,6 +168,7 @@
 				<Icon name={location === 'bottom' ? 'sidebarFlip' : 'toggleOff'} size="1rem" />
 			</button>
 			<button
+				type="button"
 				class="tool"
 				title={collapsed ? t('kit.detail.expandPanel') : t('kit.detail.collapsePanel')}
 				onclick={() => (collapsed = !collapsed)}
@@ -174,7 +176,7 @@
 				<Icon name={collapsed ? 'arrowUp' : 'arrowDown'} size="1rem" />
 			</button>
 			{#if onclose}
-				<button class="tool" title="Close panel" onclick={onclose}>
+				<button type="button" class="tool" title="Close panel" onclick={onclose}>
 					<Icon name="close" size="1rem" />
 				</button>
 			{/if}

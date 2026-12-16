@@ -66,6 +66,7 @@
 
 {#if chip}
 	<button
+		type="button"
 		class="chip"
 		class:large={size === 'large'}
 		class:mono
@@ -84,6 +85,7 @@
 {:else}
 	<span class="inline">
 		<button
+			type="button"
 			class="copy"
 			aria-label={label ? `Copy ${label}` : `Copy ${value}`}
 			use:tooltip={{ content: hint }}

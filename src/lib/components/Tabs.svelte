@@ -120,6 +120,7 @@
 		>{tab.label}</a>
 	{:else}
 		<button
+			type="button"
 			role="tab"
 			class="tab"
 			class:active={active === tab.id}

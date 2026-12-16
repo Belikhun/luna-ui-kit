@@ -44,6 +44,7 @@
 </script>
 
 <button
+	type="button"
 	class="langpick"
 	bind:this={trigger}
 	onpointerdown={(event) => event.stopPropagation()}

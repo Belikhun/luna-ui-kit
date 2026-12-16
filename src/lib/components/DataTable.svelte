@@ -1058,7 +1058,7 @@
 				{#if paging}<PagingBar bind:page max={maxPage} />{/if}
 				{#if tableId}
 					{#if paging}<span class="tb-div"></span>{/if}
-					<button class="gear" aria-label={t('kit.table.preferences')} use:tooltip={{ content: t('kit.table.preferences') }} onclick={openPrefs}>
+					<button type="button" class="gear" aria-label={t('kit.table.preferences')} use:tooltip={{ content: t('kit.table.preferences') }} onclick={openPrefs}>
 						<Icon name="gear" size="1.125rem" style="solid" />
 					</button>
 				{/if}
@@ -1152,7 +1152,7 @@
 						<!-- nothing else would fill a toolbar row, so the gear sits at the header's end
 						     rather than costing the table a whole empty row above it -->
 						<th class="filler head-gear">
-							<button class="gear" aria-label={t('kit.table.preferences')} use:tooltip={{ content: t('kit.table.preferences') }} onclick={openPrefs}>
+							<button type="button" class="gear" aria-label={t('kit.table.preferences')} use:tooltip={{ content: t('kit.table.preferences') }} onclick={openPrefs}>
 								<Icon name="gear" size="1rem" style="solid" />
 							</button>
 						</th>
@@ -1229,6 +1229,7 @@
 								<div class="cell chk">
 									{#if canOpen}
 										<button
+											type="button"
 											class="expander"
 											class:open={openRows.has(getId(row))}
 											aria-expanded={openRows.has(getId(row))}

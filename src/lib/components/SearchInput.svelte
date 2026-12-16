@@ -46,6 +46,7 @@
 	/>
 	{#if value}
 		<button
+			type="button"
 			class="clear"
 			onclick={() => (value = '')}
 			use:tooltip={{ content: t('kit.common.clear') }}

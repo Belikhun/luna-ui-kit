@@ -68,17 +68,17 @@
 </script>
 
 <div class="paging">
-	<button class="nav" disabled={page <= 1} onclick={() => go(page - 1)} aria-label={t('kit.table.previousPage')}>
+	<button type="button" class="nav" disabled={page <= 1} onclick={() => go(page - 1)} aria-label={t('kit.table.previousPage')}>
 		<Icon name="arrowLeft" size="0.875rem" />
 	</button>
 	{#each items as item, i (i)}
 		{#if item === '…'}
 			<span class="dot">…</span>
 		{:else}
-			<button class="pg" class:active={item === page} onclick={() => go(item)}>{item}</button>
+			<button type="button" class="pg" class:active={item === page} onclick={() => go(item)}>{item}</button>
 		{/if}
 	{/each}
-	<button class="nav" disabled={page >= max} onclick={() => go(page + 1)} aria-label={t('kit.table.nextPage')}>
+	<button type="button" class="nav" disabled={page >= max} onclick={() => go(page + 1)} aria-label={t('kit.table.nextPage')}>
 		<Icon name="arrowRight" size="0.875rem" />
 	</button>
 </div>

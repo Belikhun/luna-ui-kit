@@ -60,7 +60,7 @@
 			<div class="hd">
 				<h2>{title}</h2>
 				{#if dismissable}
-					<button class="x" onclick={() => (open = false)} aria-label={t('kit.common.close')}>
+					<button type="button" class="x" onclick={() => (open = false)} aria-label={t('kit.common.close')}>
 						<Icon name="close" size="0.875rem" />
 					</button>
 				{/if}

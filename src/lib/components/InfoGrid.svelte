@@ -88,6 +88,7 @@
 			<div class="content" data-style={cellItem.style ?? 'default'}>
 				{#if cellItem.copyable && cellItem.value != null}
 					<button
+						type="button"
 						class="copy"
 						aria-label="Copy {cellItem.label}"
 						use:tooltip={{

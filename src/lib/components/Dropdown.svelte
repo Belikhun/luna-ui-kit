@@ -61,6 +61,7 @@
 <!-- the reason a disabled trigger gives, through the kit tooltip on the wrapper -->
 <div class="dd" use:tooltip={{ content: title ?? '' }}>
 	<button
+		type="button"
 		bind:this={trigger}
 		class="trigger"
 		class:primary

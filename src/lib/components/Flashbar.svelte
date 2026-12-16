@@ -131,6 +131,7 @@
 				<div class="acts">
 					{#each item.actions as act}
 						<button
+							type="button"
 							class="act"
 							onclick={() => {
 								act.run();
@@ -148,6 +149,7 @@
 		</div>
 		{#if item.closeable}
 			<button
+				type="button"
 				class="x"
 				use:tooltip={{ content: t('kit.common.dismiss') }}
 				aria-label={t('kit.common.dismiss')}
@@ -182,6 +184,7 @@
 		{#if collapsible}
 			<div class="barrow">
 				<button
+					type="button"
 					class="bar"
 					onclick={() => (Notifications.collapsed = !Notifications.collapsed)}
 					aria-expanded={!Notifications.collapsed}
