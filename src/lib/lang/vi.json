@@ -53,6 +53,7 @@
 			"view": "Xem"
 		},
 		"common": {
+			"copyNamed": "Sao chép {label}",
 			"cancel": "Hủy",
 			"clear": "Xoá",
 			"close": "Đóng",
@@ -170,6 +171,7 @@
 			"warning": "Cảnh báo"
 		},
 		"table": {
+			"selectRow": "Chọn {id}",
 			"clearFilters": "Xóa tìm kiếm và bộ lọc",
 			"columnPreferences": "Tùy chỉnh cột",
 			"columnsHint": "Tùy chỉnh cột nào hiện và thứ tự của chúng.",

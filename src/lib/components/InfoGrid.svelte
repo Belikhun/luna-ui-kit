@@ -90,7 +90,7 @@
 					<button
 						type="button"
 						class="copy"
-						aria-label="Copy {cellItem.label}"
+						aria-label={t('kit.common.copyNamed', { label: cellItem.label })}
 						use:tooltip={{
 								content: () => (copied === keyOf(cellItem) ? t('kit.common.copied') : t('kit.infogrid.clickToCopy'))
 							}}

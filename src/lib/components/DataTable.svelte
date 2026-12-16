@@ -1225,7 +1225,7 @@
 										<Checkbox
 											checked={isSelected}
 											shape={selectable === 'single' ? 'radio' : 'check'}
-											label="Select {getId(row)}"
+											label={t('kit.table.selectRow', { id: getId(row) })}
 											onchange={() => toggle(row)}
 										/>
 									{/if}

@@ -53,6 +53,7 @@
 			"view": "View"
 		},
 		"common": {
+			"copyNamed": "Copy {label}",
 			"cancel": "Cancel",
 			"clear": "Clear",
 			"close": "Close",
@@ -170,6 +171,7 @@
 			"warning": "Warning"
 		},
 		"table": {
+			"selectRow": "Select {id}",
 			"clearFilters": "Clear search and filters",
 			"columnPreferences": "Column preferences",
 			"columnsHint": "Customize the columns visibility and order.",
