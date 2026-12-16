@@ -6,7 +6,7 @@
 
 	/**
 	 * Buttons that belong together joined into one pill: inner corners
-	 * squared, a hairline seam between segments (reload with hard reload,
+	 * squared, a thin seam between segments (reload with hard reload,
 	 * import with export). A segment is a `Btn` or anything wrapping one (a
 	 * tooltip span).
 	 */
@@ -20,6 +20,9 @@
 		display: inline-flex;
 		align-items: stretch;
 		isolation: isolate;
+
+		// the gap between two segments; SplitBtn paints its seam at the same width
+		--seam: 0.125rem;
 
 		> :global(*) {
 			display: inline-flex;
@@ -41,9 +44,9 @@
 			border-bottom-right-radius: 0;
 		}
 
-		// the seam: a hairline of the page between two segments
+		// the seam: a sliver of the page between two segments
 		> :global(*:not(:first-child)) {
-			margin-left: var(--hairline);
+			margin-left: var(--seam);
 		}
 	}
 </style>

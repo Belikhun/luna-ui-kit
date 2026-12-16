@@ -140,6 +140,12 @@
 				position: relative;
 				z-index: 1;
 			}
+
+			// the gap between the halves shows the shared field, not the page,
+			// so the seam is painted into it in the ink of the label
+			:global(.btn-group > .btn:last-child) {
+				box-shadow: calc(-1 * var(--seam)) 0 0 var(--primary-text);
+			}
 		}
 
 		&.primary.disabled {
