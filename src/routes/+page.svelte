@@ -33,14 +33,16 @@
 
 	function openScene(url: URL): void {
 		const id = url.searchParams.get('scene') ?? SCENES[0]?.id ?? '';
+		const groupId = url.searchParams.get('group');
+		const groupIndex = Math.max(0, SCENES.find((scene) => scene.id === id)?.groups.findIndex((group) => group.id === groupId) ?? 0);
 
-		if (id === runner.sceneId && runner.groupState !== null) {
+		if (id === runner.sceneId && groupIndex === runner.groupIndex && runner.groupState !== null) {
 			return;
 		}
 
-		void runner.show(id, 0).then(() => {
+		void runner.show(id, groupIndex).then(() => {
 			if (runner.autoplay && !runner.running) {
-				void runner.play(id).then(persist);
+				void runner.play(id, groupIndex).then(persist);
 			}
 		});
 	}

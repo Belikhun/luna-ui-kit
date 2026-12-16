@@ -25,16 +25,13 @@
 	<h3>Variants</h3>
 	<div class="row" data-part="variants">
 		{#each VARIANTS as variant (variant)}
-			<Btn
-				{variant}
-				icon={variant === 'icon' || variant === 'tool' ? 'gear' : 'plus'}
-				disabled={state.disabled}
-				loading={state.loading}
-				label={variant === 'icon' || variant === 'tool' ? 'Settings' : undefined}
-				onclick={() => (state.clicks += 1)}
-			>
-				{#if variant !== 'icon' && variant !== 'tool'}{variant}{/if}
-			</Btn>
+			<!-- an icon-only button gets no children at all: even an empty block
+			     counts as text and keeps the gap beside the icon -->
+			{#if variant === 'icon' || variant === 'tool'}
+				<Btn {variant} icon="gear" label="Settings" disabled={state.disabled} loading={state.loading} onclick={() => (state.clicks += 1)} />
+			{:else}
+				<Btn {variant} icon="plus" disabled={state.disabled} loading={state.loading} onclick={() => (state.clicks += 1)}>{variant}</Btn>
+			{/if}
 		{/each}
 	</div>
 

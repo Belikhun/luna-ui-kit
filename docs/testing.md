@@ -30,7 +30,7 @@ bun run dev                     # the showcase at http://localhost:8420, run sce
 
 CI (`.github/workflows/ci.yml`) runs `check`, `langcheck`, `test`, `package`, `build`, then the scenes, and uploads `test-results/` every time.
 
-In a browser the showcase takes `?scene=<id>`, `?autoplay=1` (run the scene when it opens), `?delay=<ms>` between steps, `?ci=1` (nothing animates) and `?logSteps=1` (the report also goes to `localStorage['kit-tests:report']`). `window.__kitTests.run(sceneId?)` returns the report.
+In a browser the showcase takes `?scene=<id>`, `?group=<id>` (open the scene on that group), `?autoplay=1` (run the scene when it opens), `?delay=<ms>` between steps, `?ci=1` (nothing animates) and `?logSteps=1` (the report also goes to `localStorage['kit-tests:report']`). `window.__kitTests.run(sceneId?)` returns the report.
 
 The page works like the old library's test page. Click a scene to open it, a group to run that group, or a step to run just that step again on the stage as it is. With **Autoplay** on, opening a scene runs it, and clicking a group runs the rest of the scene from there; **Autoplay next scene** carries on into the scenes after it. **Full test** runs every scene. **Timeout** is the pause between steps. The step list follows the step that is running. Unlike the old page, the field holds one group's stage at a time, so each group starts from fresh state.
 
@@ -69,7 +69,10 @@ Unit files are under `tests/unit/`. "Scene" is `scene / group`. "Keyboard and ac
 | PagingBar, ResourceIdValue, CopyValue | tables / bits | paging, copy | | buttons named | first page, last page, copied |
 | StatusBadge | status / badges | every tone has a word, a registered tone, detail popover | statusbadge | icon plus word, never colour alone | every tone, with detail |
 | ProgressBar, Spinner, DateTime, RefreshControl, Icon, ShellGlyph | status / progress | value follows, refresh stamps the time, date card | datetime, icons | DateTime trigger `aria-expanded`; refresh buttons named | warning zone, segmented, compact |
-| Flash, Flashbar, TooltipHost | messages / inline, flashbar, tooltip | kinds render, dismiss, stacked cards, action, job settles, hover hint | flashbar, notifications, tooltip | dismiss named, tooltip `role="tooltip"` | each level, loading with segments, stacked |
+| Flash, Flashbar, TooltipHost | messages / inline, flashbar, tooltip | kinds render, dismiss, stacked cards, action, job settles, hover hint | flashbar (also progress cards: one bar, one segment per task, settled), notifications, tooltip | dismiss named, tooltip `role="tooltip"` | each level, loading with segments, stacked |
+| ProgressReporter, flattenProgress, activeStep, progressSegments | progress / tree, card | reports roll up and bubble, the roll-up only grows, a failure marks its step | progress (ids, weights, expected count, float rounding, monotonic, listener order, task, settle, snapshot) | | fresh, mid-flight, done, failed, warned |
+| ProgressTree | progress / tree, frozen | rows tick, spin or idle by the job's state, a failed step shows why, indent and bars line up | progresstree | `role="list"` with a name, one `listitem` per step | running, done, failed, warning outranks done, empty |
+| progressFlash, applyProgress | progress / card | a deploy raises a loading card, it follows each report, it settles green, or red with the reason | progress, flashbar | the settled card is closeable | loading with segments, success, error, success with an action stays open |
 | TimeSeriesChart, StackedBars, SeriesTable | charts / panels | plot drawn, legend hides a series, table view | chart | legend entries `aria-pressed`, table view for screen readers | one series, many, threshold, empty |
 | ChartPanel | charts / panels | error with retry | | | ready, loading, empty, error, denied |
 | StatGrid, StatTile, MiniBars, MiniSpark | charts / figures | tiles, loading tile, sparks | stattile | loading tile `aria-busy` | delta good, bad, neutral; loading |

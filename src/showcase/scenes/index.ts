@@ -10,9 +10,10 @@ import inputs from './inputs.scene';
 import layout from './layout.scene';
 import menus from './menus.scene';
 import messages from './messages.scene';
+import progress from './progress.scene';
 import shell from './shell.scene';
 import status from './status.scene';
 import tables from './tables.scene';
 
 /** Every scene, in the order the menu lists them. */
-export const SCENES: SceneDef[] = [buttons, inputs, menus, dialogs, layout, tables, status, messages, charts, shell, i18n];
+export const SCENES: SceneDef[] = [buttons, inputs, menus, dialogs, layout, tables, status, messages, progress, charts, shell, i18n];
