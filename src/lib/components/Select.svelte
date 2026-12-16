@@ -237,7 +237,7 @@
 			{/each}
 
 			{#if shown.length === 0}
-				<p class="none">nothing matches &ldquo;{query}&rdquo;</p>
+				<p class="none">{t('kit.common.noMatch', { query })}</p>
 			{/if}
 		</div>
 	{/if}

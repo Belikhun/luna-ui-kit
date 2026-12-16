@@ -52,6 +52,10 @@
 	let subCloseTimer: ReturnType<typeof setTimeout> | undefined;
 	let closeTimer: ReturnType<typeof setTimeout> | undefined;
 
+	// where focus was when the menu opened; it goes back there when the menu
+	// closes by the keyboard or by running an item, never on a click elsewhere
+	let returnFocus: HTMLElement | null = null;
+
 	const SUBMENU_CLOSE_DELAY_MS = 260;
 	const CLOSE_ANIM_MS = 150;
 
@@ -144,6 +148,12 @@
 		opening += 1;
 		busy = null;
 
+		if (!view?.contains(document.activeElement)) {
+			returnFocus = document.activeElement instanceof HTMLElement
+				? document.activeElement
+				: null;
+		}
+
 		// measure once mounted, so clamping knows the menu's real size
 		await tick();
 
@@ -152,15 +162,29 @@
 
 			top = placed.top;
 			left = placed.left;
+
+			// the keyboard starts on the first row it can use
+			(enabledItems(view)[0] ?? view).focus({ preventScroll: true });
 		}
 
 		requestAnimationFrame(() => (shown = true));
 	}
 
-	export function close(): void {
+	/**
+	 * Close the menu.
+	 *
+	 * @param restoreFocus give focus back to what held it when the menu opened
+	 */
+	export function close(restoreFocus = true): void {
 		if (!mounted || closeTimer !== undefined) {
 			return;
 		}
+
+		if (restoreFocus && returnFocus?.isConnected) {
+			returnFocus.focus({ preventScroll: true });
+		}
+
+		returnFocus = null;
 
 		releaseMenu(handle);
 		cancelSubClose();
@@ -296,12 +320,100 @@
 			return;
 		}
 
-		close();
+		close(false);
 	}
 
 	function onWindowKeydown(event: KeyboardEvent): void {
-		if (event.key === 'Escape') {
+		if (event.key === 'Escape' && mounted) {
 			close();
+		}
+	}
+
+	/** The rows of a menu panel the keyboard can land on. */
+	function enabledItems(panel: HTMLElement): HTMLButtonElement[] {
+		return [...panel.querySelectorAll<HTMLButtonElement>(':scope > .row > button.item:not(:disabled)')];
+	}
+
+	/**
+	 * Arrows move between rows, Home and End jump to the ends, a letter jumps
+	 * to the next row starting with it, Right opens a submenu and Left leaves it.
+	 */
+	function onMenuKeydown(event: KeyboardEvent, panel: HTMLElement | undefined, inSub: boolean): void {
+		if (!panel) {
+			return;
+		}
+
+		const items = enabledItems(panel);
+		const current = items.indexOf(document.activeElement as HTMLButtonElement);
+		let next: HTMLButtonElement | undefined;
+
+		switch (event.key) {
+			case 'ArrowDown':
+				next = items[(current + 1) % items.length];
+				break;
+
+			case 'ArrowUp':
+				next = items[(current - 1 + items.length) % items.length];
+				break;
+
+			case 'Home':
+				next = items[0];
+				break;
+
+			case 'End':
+				next = items[items.length - 1];
+				break;
+
+			case 'ArrowRight': {
+				const active = items[current];
+
+				if (active?.classList.contains('has-submenu')) {
+					event.preventDefault();
+					active.click();
+
+					void tick().then(() => {
+						requestAnimationFrame(() => {
+							if (subView) {
+								enabledItems(subView)[0]?.focus({ preventScroll: true });
+							}
+						});
+					});
+				}
+
+				return;
+			}
+
+			case 'ArrowLeft':
+				if (inSub) {
+					event.preventDefault();
+
+					const parent = view?.querySelector<HTMLButtonElement>('button.item.has-submenu.open') ?? null;
+
+					openSub = null;
+					subShown = false;
+					parent?.focus({ preventScroll: true });
+				}
+
+				return;
+
+			case 'Tab':
+				// a menu is one stop: Tab leaves it, closed
+				close();
+
+				return;
+
+			default:
+				if (event.key.length === 1 && /\S/.test(event.key)) {
+					const letter = event.key.toLowerCase();
+					const ordered = [...items.slice(current + 1), ...items.slice(0, current + 1)];
+
+					next = ordered.find((item) => item.querySelector('.label')?.textContent?.trim().toLowerCase().startsWith(letter));
+				}
+		}
+
+		if (next) {
+			event.preventDefault();
+			next.focus({ preventScroll: true });
 		}
 	}
 </script>
@@ -309,7 +421,7 @@
 <svelte:window
 	onpointerdown={onWindowDown}
 	onkeydown={onWindowKeydown}
-	onresize={() => close()}
+	onresize={() => close(false)}
 />
 
 {#snippet row(item: ContextMenuItem, index: number, key: string, inSub = false)}
@@ -324,7 +436,11 @@
 			<button
 				type="button"
 				class="item"
+				role="menuitem"
+				aria-haspopup={item.submenu ? 'menu' : undefined}
+				aria-expanded={item.submenu ? openSub === key : undefined}
 				class:has-submenu={!!item.submenu}
+				class:open={!!item.submenu && openSub === key}
 				class:processing={busy === key}
 				data-color={item.color ?? 'default'}
 				disabled={item.disabled || busy !== null}
@@ -361,6 +477,7 @@
 		style:min-width={minWidth}
 		role="menu"
 		tabindex="-1"
+		onkeydown={(event) => onMenuKeydown(event, view, false)}
 		onmouseleave={scheduleSubClose}
 	>
 		{#if header}
@@ -382,6 +499,7 @@
 				style:min-width={minWidth}
 				role="menu"
 				tabindex="-1"
+				onkeydown={(event) => onMenuKeydown(event, subView, true)}
 				onmouseenter={cancelSubClose}
 				onmouseleave={scheduleSubClose}
 			>

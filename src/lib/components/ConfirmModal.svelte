@@ -9,9 +9,8 @@
 
 	/**
 	 * The confirmation step for a destructive verb: lead question, consequence
-	 * notes, then an explicit cancel/confirm footer, following the same shape as
-	 * DeleteInstanceModal without the type-to-confirm section. Every "are you
-	 * sure" in the console goes through this dialog; never `window.confirm`,
+	 * notes, then an explicit cancel/confirm footer. Every "are you sure" in an
+	 * app goes through this dialog; never `window.confirm`,
 	 * which blocks the tab and ignores the design language.
 	 */
 	let {

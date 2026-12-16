@@ -63,6 +63,7 @@
 			"filter": "Filter",
 			"findResources": "Find resources",
 			"next": "Next",
+			"noMatch": "Nothing matches \"{query}\"",
 			"nothingSelected": "Nothing selected"
 		},
 		"dateTime": {
@@ -183,6 +184,7 @@
 			"preferences": "Preferences",
 			"previousPage": "Previous page",
 			"range": "{from}-{to} of {count}",
+			"resizeColumn": "Resize column",
 			"selectAll": "Select all resources",
 			"selectPageSize": "Select page size",
 			"showColumn": "Show {name}",

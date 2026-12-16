@@ -63,6 +63,7 @@
 			"filter": "Lọc",
 			"findResources": "Tìm tài nguyên",
 			"next": "Tiếp",
+			"noMatch": "Không có gì khớp với \"{query}\"",
 			"nothingSelected": "Chưa chọn gì"
 		},
 		"dateTime": {
@@ -183,6 +184,7 @@
 			"preferences": "Tùy chỉnh",
 			"previousPage": "Trang trước",
 			"range": "{from}-{to} trên {count}",
+			"resizeColumn": "Đổi độ rộng cột",
 			"selectAll": "Chọn tất cả tài nguyên",
 			"selectPageSize": "Chọn cỡ trang",
 			"showColumn": "Hiện {name}",

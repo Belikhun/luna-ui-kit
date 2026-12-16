@@ -1117,17 +1117,27 @@
 						{@const index = ci + lead}
 						<th
 							data-align={col.align ?? 'left'}
+							aria-sort={col.sortable && activeSort === col.id ? (sortDir === 'asc' ? 'ascending' : 'descending') : undefined}
 							class:sticky={index < stickyCount}
 							class:sticky-last={stickyLast && overflowing && ci === visibleCols.length - 1}
 							class:gear-room={gearInHead && ci === visibleCols.length - 1}
 							style={stickyStyle(index)}
 							bind:this={headCells[index]}
 						>
+							<!-- a sortable header is a button; a plain one takes no focus -->
+							<!-- svelte-ignore a11y_no_noninteractive_tabindex -->
 							<div
 								class="hcell"
 								class:sortable={col.sortable}
 								role={col.sortable ? 'button' : undefined}
+								tabindex={col.sortable ? 0 : undefined}
 								onclick={() => toggleSort(col)}
+								onkeydown={(event) => {
+									if (col.sortable && (event.key === 'Enter' || event.key === ' ')) {
+										event.preventDefault();
+										toggleSort(col);
+									}
+								}}
 							>
 								<span class="name">{col.label}</span>
 								{#if col.sortable}
@@ -1141,7 +1151,7 @@
 								class="rz"
 								class:edge={ci === visibleCols.length - 1}
 								role="separator"
-								aria-label="Resize column"
+								aria-label={t('kit.table.resizeColumn')}
 								onpointerdown={(event) => startResize(col.id, event)}
 							>
 								<span class="rzline"></span>
@@ -1521,6 +1531,10 @@
 
 			&.sortable {
 				cursor: pointer;
+
+				&:focus-visible {
+					@include focus-ring;
+				}
 
 				&:hover {
 					color: var(--link);

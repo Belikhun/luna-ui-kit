@@ -2,7 +2,7 @@
      @license MIT (see LICENSE at the repository root) -->
 
 <script lang="ts">
-	import { untrack, type Snippet } from 'svelte';
+	import { tick, untrack, type Snippet } from 'svelte';
 	import { t } from '../i18n.svelte';
 	import Icon from './Icon.svelte';
 	import { dismissFloating } from './contextmenu';
@@ -30,12 +30,75 @@
 		footer?: Snippet;
 	} = $props();
 
+	let dialog: HTMLDivElement | undefined = $state();
+
+	// where focus was when the dialog opened, so it goes back there on close
+	let opener: HTMLElement | null = null;
+
+	const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+	// the first control of the body takes focus on open; the dialog itself when the body has none
+	const FIRST_IN_BODY = FOCUSABLE.split(', ').map((selector) => `.bd ${selector}`).join(', ');
+
 	// a menu or an info card left open on the page must not stay there under the backdrop
 	$effect(() => {
 		if (open) {
 			untrack(dismissFloating);
 		}
 	});
+
+	// focus moves into the dialog when it opens and back to its opener when it closes
+	$effect(() => {
+		if (open) {
+			untrack(() => {
+				opener = document.activeElement instanceof HTMLElement
+					? document.activeElement
+					: null;
+
+				void tick().then(() => {
+					const first = dialog?.querySelector<HTMLElement>(FIRST_IN_BODY);
+
+					(first ?? dialog)?.focus();
+				});
+			});
+
+			return;
+		}
+
+		untrack(() => {
+			if (opener?.isConnected) {
+				opener.focus();
+			}
+
+			opener = null;
+		});
+	});
+
+	/** Tab and Shift+Tab cycle inside the dialog rather than leaving it for the page under the backdrop. */
+	function trapFocus(event: KeyboardEvent): void {
+		if (event.key !== 'Tab' || !dialog) {
+			return;
+		}
+
+		const items = [...dialog.querySelectorAll<HTMLElement>(FOCUSABLE)];
+		const first = items[0];
+		const last = items[items.length - 1];
+
+		if (!first || !last) {
+			event.preventDefault();
+			dialog.focus();
+
+			return;
+		}
+
+		if (event.shiftKey && (document.activeElement === first || document.activeElement === dialog)) {
+			event.preventDefault();
+			last.focus();
+		} else if (!event.shiftKey && document.activeElement === last) {
+			event.preventDefault();
+			first.focus();
+		}
+	}
 
 	function onKeydown(event: KeyboardEvent): void {
 		// a child control (an open Select list) may have claimed this Escape
@@ -56,7 +119,7 @@
 
 {#if open}
 	<div class="overlay" onclick={onOverlayClick} role="presentation">
-		<div class="modal" class:wide role="dialog" aria-label={title}>
+		<div class="modal" class:wide role="dialog" aria-modal="true" aria-label={title} tabindex="-1" bind:this={dialog} onkeydown={trapFocus}>
 			<div class="hd">
 				<h2>{title}</h2>
 				{#if dismissable}
@@ -85,6 +148,7 @@
 		padding-top: 10vh;
 	}
 	.modal {
+		outline: none;
 		background: var(--bg-panel);
 		border: 0.1rem solid var(--border-divider);
 		border-radius: var(--radius-container);
