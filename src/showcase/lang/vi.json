@@ -32,7 +32,10 @@
 			"scenes": "Cảnh",
 			"autoNextScene": "Tự chạy cảnh tiếp theo",
 			"fullTest": "Chạy toàn bộ",
-			"timeout": "Thời gian chờ"
+			"timeout": "Thời gian chờ",
+			"ms": "{ms} ms",
+			"checks": "Kiểm tra: {count}",
+			"realInput": "Cần thao tác thật"
 		},
 		"demo": {
 			"greeting": "Xin chào, {name}"

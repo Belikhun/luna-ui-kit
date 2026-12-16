@@ -4,6 +4,7 @@
 import { tick } from 'svelte';
 import { AssertFailed, assertEqual, assertIs, assertNotNull } from './assert';
 import { driver, selectorFor, syntheticClick, syntheticHover, syntheticPress, syntheticWheel } from './driver';
+import { logGroupBroken, logGroupEnd, logGroupStart, logRunEnd, logRunStart, logStep } from './log';
 import type { GroupDef, Report, SceneDef, StepContext, StepReport, StepStatus } from './types';
 
 /**
@@ -16,13 +17,20 @@ export interface StepResult {
 	status: StepStatus;
 	message?: string;
 	ms: number;
+	/** The checks that held while the step ran; a failed step stops at the one that did not */
+	checks?: number;
 }
 
+// a hidden tab gets no animation frames, so the timer stands in for one;
+// without it a run in a background tab would wait forever on its first step
 const nextFrame = (): Promise<void> => new Promise((resolve) => {
+	const timer = setTimeout(resolve, 50);
+
 	if (typeof requestAnimationFrame === 'function') {
-		requestAnimationFrame(() => resolve());
-	} else {
-		setTimeout(resolve, 16);
+		requestAnimationFrame(() => {
+			clearTimeout(timer);
+			resolve();
+		});
 	}
 });
 
@@ -51,10 +59,15 @@ export class TestRunner {
 	delay: number = $state(500);
 	results: Record<string, StepResult> = $state({});
 	brokenGroups: Record<string, string> = $state({});
+	// how many times each row has flashed: a group as it starts, a step as it ends
+	pulses: Record<string, number> = $state({});
 	report: Report | null = $state(null);
 	field: HTMLElement | null = null;
 
 	private pageErrors: string[] = [];
+
+	/** The checks that held in the step running now */
+	private checks = 0;
 
 	constructor(scenes: SceneDef[]) {
 		this.scenes = scenes;
@@ -120,6 +133,19 @@ export class TestRunner {
 
 		await tick();
 		await nextFrame();
+	}
+
+	/**
+	 * How many times a row has flashed: a group (`scene/group`) each time it
+	 * starts, a step (`scene/group/index`) each time it ends. The page keys the
+	 * flash on it, so the same row flashes again on every run.
+	 */
+	pulse(key: string): number {
+		return this.pulses[key] ?? 0;
+	}
+
+	private flash(key: string): void {
+		this.pulses[key] = (this.pulses[key] ?? 0) + 1;
 	}
 
 	/** Every step result of a group, ready when it has not run. */
@@ -264,14 +290,29 @@ export class TestRunner {
 				await settle();
 			},
 
-			assertEqual,
-			assertIs,
-			assertNotNull
+			assertEqual: (what, actual, expected) => {
+				assertEqual(what, actual, expected);
+				this.checks += 1;
+			},
+
+			assertIs: (what, value) => {
+				assertIs(what, value);
+				this.checks += 1;
+			},
+
+			assertNotNull: (what, value) => {
+				assertNotNull(what, value);
+				this.checks += 1;
+			}
 		};
 	}
 
 	private record(sceneId: string, groupId: string, index: number, result: StepResult): void {
 		this.results[stepKey(sceneId, groupId, index)] = result;
+
+		if (result.status !== 'ready' && result.status !== 'running') {
+			this.flash(stepKey(sceneId, groupId, index));
+		}
 	}
 
 	/** Run one group: mount its stage fresh, then its steps in order. */
@@ -283,7 +324,19 @@ export class TestRunner {
 			return;
 		}
 
+		logGroupStart(sceneId, group.id, group.name);
+
+		try {
+			await this.runGroupSteps(sceneId, groupIndex, group, out);
+		} finally {
+			logGroupEnd();
+		}
+	}
+
+	/** The body of {@link runGroup}: mount the stage, then each step in order. */
+	private async runGroupSteps(sceneId: string, groupIndex: number, group: GroupDef<unknown>, out: StepReport[]): Promise<void> {
 		delete this.brokenGroups[`${sceneId}/${group.id}`];
+		this.flash(`${sceneId}/${group.id}`);
 
 		for (let index = 0; index < group.steps.length; index += 1) {
 			this.record(sceneId, group.id, index, { status: 'ready', ms: 0 });
@@ -296,6 +349,7 @@ export class TestRunner {
 			const message = this.stageError ?? this.pageErrors.join('\n');
 
 			this.brokenGroups[`${sceneId}/${group.id}`] = message;
+			logGroupBroken(message);
 
 			group.steps.forEach((step, index) => {
 				this.record(sceneId, group.id, index, { status: 'skipped', message, ms: 0 });
@@ -324,6 +378,7 @@ export class TestRunner {
 
 			this.record(sceneId, group.id, index, result);
 			out.push({ scene: sceneId, group: group.id, step: step.name, ...result });
+			logStep(`${groupIndex + 1}.${index + 1}`, step.name, result);
 		}
 	}
 
@@ -337,6 +392,7 @@ export class TestRunner {
 
 		this.record(sceneId, group.id, index, { status: 'running', ms: 0 });
 		this.pageErrors = [];
+		this.checks = 0;
 
 		const started = performance.now();
 		let result: StepResult;
@@ -359,6 +415,7 @@ export class TestRunner {
 		}
 
 		result.ms = Math.round(performance.now() - started);
+		result.checks = this.checks;
 
 		return result;
 	}
@@ -382,7 +439,10 @@ export class TestRunner {
 				await this.show(sceneId, groupIndex);
 			}
 
-			this.record(sceneId, group.id, index, await this.execute(sceneId, group, index));
+			const result = await this.execute(sceneId, group, index);
+
+			this.record(sceneId, group.id, index, result);
+			logStep(`${sceneId} ${groupIndex + 1}.${index + 1}`, group.steps[index]!.name, result, true);
 		} finally {
 			this.running = false;
 		}
@@ -433,6 +493,13 @@ export class TestRunner {
 
 		this.running = true;
 
+		const started = performance.now();
+		const [first] = plan;
+
+		if (first) {
+			logRunStart(plan.length, `${first[0]} / ${this.scenes.find((scene) => scene.id === first[0])?.groups[first[1]]?.id ?? first[1]}`);
+		}
+
 		try {
 			for (const [scene, index] of plan) {
 				await this.runGroup(scene, index, steps);
@@ -453,6 +520,7 @@ export class TestRunner {
 		};
 
 		this.report = report;
+		logRunEnd(report, performance.now() - started);
 
 		return report;
 	}

@@ -34,6 +34,8 @@ In a browser the showcase takes `?scene=<id>`, `?autoplay=1` (run the scene when
 
 The page works like the old library's test page. Click a scene to open it, a group to run that group, or a step to run just that step again on the stage as it is. With **Autoplay** on, opening a scene runs it, and clicking a group runs the rest of the scene from there; **Autoplay next scene** carries on into the scenes after it. **Full test** runs every scene. **Timeout** is the pause between steps. The step list follows the step that is running. Unlike the old page, the field holds one group's stage at a time, so each group starts from fresh state.
 
+Every run also prints to the browser console, as the old page did: a line when it starts, a folding group per test group with one line per step (mark, number, name, status, time, checks, and why it failed or was skipped), and the tally at the end. Failures print as warnings, never `console.error`, since the runner treats an error as the step erroring.
+
 ## 3. Coverage by component
 
 Unit files are under `tests/unit/`. "Scene" is `scene / group`. "Keyboard and accessibility" is the contract the component keeps; the scene steps and unit tests check the parts their own columns name.

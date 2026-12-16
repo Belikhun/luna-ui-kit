@@ -32,7 +32,10 @@
 			"scenes": "Scenes",
 			"autoNextScene": "Autoplay next scene",
 			"fullTest": "Full test",
-			"timeout": "Timeout"
+			"timeout": "Timeout",
+			"ms": "{ms} ms",
+			"checks": "Checks: {count}",
+			"realInput": "Real input"
 		},
 		"demo": {
 			"greeting": "Hello, {name}"
