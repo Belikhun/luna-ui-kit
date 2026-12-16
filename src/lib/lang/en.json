@@ -1,0 +1,209 @@
+{
+	"kit": {
+		"calendar": {
+			"busiest": "busiest day {value}",
+			"date": "{day} {month} {year}",
+			"less": "Less",
+			"month": {
+				"apr": "Apr",
+				"aug": "Aug",
+				"dec": "Dec",
+				"feb": "Feb",
+				"jan": "Jan",
+				"jul": "Jul",
+				"jun": "Jun",
+				"mar": "Mar",
+				"may": "May",
+				"nov": "Nov",
+				"oct": "Oct",
+				"sep": "Sep"
+			},
+			"more": "More",
+			"weekday": {
+				"fri": "Fri",
+				"mon": "Mon",
+				"sat": "Sat",
+				"sun": "Sun",
+				"thu": "Thu",
+				"tue": "Tue",
+				"wed": "Wed"
+			}
+		},
+		"chart": {
+			"between": "{from} to {to}",
+			"denied": "You need {action} on this instance to see this.",
+			"deniedConsole": "You need {action} to see this.",
+			"failed": "Could not load this chart",
+			"legend": "Series",
+			"loading": "Loading…",
+			"moreSeries": "+{count} more",
+			"noneInRange": "Nothing measured in this range",
+			"noSamples": "Nothing was measured in this range.",
+			"notMeasured": "not measured",
+			"openBucket": "Click a bar to see its requests",
+			"points": "{value} points",
+			"retry": "Retry",
+			"showChart": "Show as a chart",
+			"showFewer": "Show fewer",
+			"showMore": "Show {count} more",
+			"showTable": "Show as a table",
+			"sparkHint": "{label}: lowest {low}, highest {high}, newest {last}",
+			"time": "Time",
+			"total": "Total",
+			"view": "View"
+		},
+		"common": {
+			"cancel": "Cancel",
+			"clear": "Clear",
+			"close": "Close",
+			"closeModal": "Close modal",
+			"confirm": "Confirm",
+			"copied": "Copied",
+			"dismiss": "Dismiss",
+			"filter": "Filter",
+			"findResources": "Find resources",
+			"next": "Next",
+			"nothingSelected": "Nothing selected"
+		},
+		"dateTime": {
+			"iso": "ISO 8601",
+			"isoLocal": "ISO 8601, local",
+			"local": "Local time",
+			"relative": "Relative",
+			"unix": "Unix seconds",
+			"unixMs": "Unix milliseconds",
+			"utc": "UTC (GMT)",
+			"zone": "Time zone"
+		},
+		"detail": {
+			"collapsePanel": "Collapse panel",
+			"dockBottom": "Dock to the bottom",
+			"dockRight": "Dock to the right",
+			"expandPanel": "Expand panel",
+			"openFull": "Open full details",
+			"resize": "Resize split panel"
+		},
+		"flash": {
+			"collapse": "Collapse notifications",
+			"showAll": "Show all {count} notifications"
+		},
+		"imageViewer": {
+			"download": "Download",
+			"next": "Next picture",
+			"original": "Open the original",
+			"previous": "Previous picture",
+			"reset": "Fit to the window (0)",
+			"zoomIn": "Zoom in (+)",
+			"zoomOut": "Zoom out (−)"
+		},
+		"infogrid": {
+			"clickToCopy": "Click to copy"
+		},
+		"orderable": {
+			"hint": "Drag to reorder, or use the arrow keys",
+			"move": "Move {name}",
+			"moved": "{name} moved to position {position} of {count}"
+		},
+		"pageHeader": {
+			"actions": "The page actions",
+			"info": "Info"
+		},
+		"refresh": {
+			"autoRefresh": "Auto refresh: {label}",
+			"autoRefreshInterval": "Auto refresh interval",
+			"lastUpdated": "Last updated",
+			"m1": "1 minute",
+			"m15": "15 minutes",
+			"m5": "5 minutes",
+			"off": "Off",
+			"refreshNow": "Refresh now",
+			"s10": "10 seconds",
+			"s5": "5 seconds"
+		},
+		"resourceId": {
+			"copiedMany": "Copied {count} resource IDs",
+			"copiedOne": "Copied {id}",
+			"copy": "Copy resource ID",
+			"copyFailed": "The browser refused to copy to the clipboard.",
+			"copyMany": "Copy {count} resource IDs",
+			"label": "Resource id",
+			"pickFirst": "Select a row first"
+		},
+		"shell": {
+			"collapse": "Collapse",
+			"expand": "Expand"
+		},
+		"splitBtn": {
+			"moreOptions": "{label}: more options"
+		},
+		"status": {
+			"auto-restarting": "Restarting on its own",
+			"cancelled": "Cancelled",
+			"deleting": "Deleting",
+			"error": "Error",
+			"external": "External",
+			"failed": "Failed",
+			"failure": "Failed",
+			"in-progress": "In progress",
+			"incompatible": "Incompatible",
+			"info": "Info",
+			"loading": "Loading",
+			"ok": "OK",
+			"open": "Open",
+			"passed": "Passed",
+			"paused": "Paused",
+			"pending": "Pending",
+			"provisioning": "Provisioning",
+			"queued": "Queued",
+			"restarting": "Restarting",
+			"running": "Running",
+			"skipped": "Skipped",
+			"starting": "Starting",
+			"stopped": "Stopped",
+			"stopping": "Stopping",
+			"success": "Succeeded",
+			"superseded": "Superseded",
+			"unknown": "Unknown",
+			"warning": "Warning"
+		},
+		"table": {
+			"clearFilters": "Clear search and filters",
+			"columnPreferences": "Column preferences",
+			"columnsHint": "Customize the columns visibility and order.",
+			"compact": "Compact mode",
+			"compactHint": "Select to tighten row spacing and fit more rows on screen",
+			"emptyTitle": "No resources to display",
+			"expandRow": "Show details",
+			"itemCount": "{count} items",
+			"nextPage": "Next page",
+			"noMatch": "No {noun} matches your search",
+			"noMatchText": "Nothing here answers the current search and filters.",
+			"preferences": "Preferences",
+			"previousPage": "Previous page",
+			"range": "{from}-{to} of {count}",
+			"selectAll": "Select all resources",
+			"selectPageSize": "Select page size",
+			"showColumn": "Show {name}",
+			"stickFirstHint": "Keep the first column(s) visible while horizontally scrolling the table content.",
+			"stickFirstTitle": "Stick first column(s)",
+			"stickLastHint": "Keep the last column visible while horizontally scrolling the table content.",
+			"stickLastTitle": "Stick last column",
+			"stickyFirst": "First column",
+			"stickyFirstTwo": "First two columns",
+			"stickyLast": "Last column",
+			"stickyNone": "None",
+			"striped": "Striped rows",
+			"stripedHint": "Select to add alternating shaded rows",
+			"wrapLines": "Wrap lines",
+			"wrapLinesHint": "Check to see all the text and wrap the lines"
+		},
+		"wizard": {
+			"previous": "Previous",
+			"stepNumber": "Step {number}"
+		},
+		"wizardModal": {
+			"back": "Back",
+			"next": "Next"
+		}
+	}
+}

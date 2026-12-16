@@ -1,0 +1,209 @@
+{
+	"kit": {
+		"calendar": {
+			"busiest": "ngày cao nhất {value}",
+			"date": "{day} {month} {year}",
+			"less": "Ít",
+			"month": {
+				"apr": "Th4",
+				"aug": "Th8",
+				"dec": "Th12",
+				"feb": "Th2",
+				"jan": "Th1",
+				"jul": "Th7",
+				"jun": "Th6",
+				"mar": "Th3",
+				"may": "Th5",
+				"nov": "Th11",
+				"oct": "Th10",
+				"sep": "Th9"
+			},
+			"more": "Nhiều",
+			"weekday": {
+				"fri": "T6",
+				"mon": "T2",
+				"sat": "T7",
+				"sun": "CN",
+				"thu": "T5",
+				"tue": "T3",
+				"wed": "T4"
+			}
+		},
+		"chart": {
+			"between": "{from} đến {to}",
+			"denied": "Bạn cần quyền {action} trên instance này để xem.",
+			"deniedConsole": "Bạn cần quyền {action} để xem.",
+			"failed": "Không tải được biểu đồ này",
+			"legend": "Chuỗi số liệu",
+			"loading": "Đang tải…",
+			"moreSeries": "+{count} chuỗi nữa",
+			"noneInRange": "Không có số đo nào trong khoảng này",
+			"noSamples": "Không đo được gì trong khoảng thời gian này.",
+			"notMeasured": "không đo",
+			"openBucket": "Bấm vào cột để xem các request",
+			"points": "{value} điểm",
+			"retry": "Thử lại",
+			"showChart": "Xem dạng biểu đồ",
+			"showFewer": "Thu gọn",
+			"showMore": "Xem thêm {count}",
+			"showTable": "Xem dạng bảng",
+			"sparkHint": "{label}: thấp nhất {low}, cao nhất {high}, mới nhất {last}",
+			"time": "Thời điểm",
+			"total": "Tổng",
+			"view": "Xem"
+		},
+		"common": {
+			"cancel": "Hủy",
+			"clear": "Xoá",
+			"close": "Đóng",
+			"closeModal": "Đóng hộp thoại",
+			"confirm": "Xác nhận",
+			"copied": "Đã sao chép",
+			"dismiss": "Ẩn thông báo",
+			"filter": "Lọc",
+			"findResources": "Tìm tài nguyên",
+			"next": "Tiếp",
+			"nothingSelected": "Chưa chọn gì"
+		},
+		"dateTime": {
+			"iso": "ISO 8601",
+			"isoLocal": "ISO 8601, giờ địa phương",
+			"local": "Giờ địa phương",
+			"relative": "So với bây giờ",
+			"unix": "Unix (giây)",
+			"unixMs": "Unix (mili giây)",
+			"utc": "Giờ UTC (GMT)",
+			"zone": "Múi giờ"
+		},
+		"detail": {
+			"collapsePanel": "Thu gọn khung",
+			"dockBottom": "Neo xuống dưới",
+			"dockRight": "Neo sang phải",
+			"expandPanel": "Mở rộng khung",
+			"openFull": "Mở chi tiết đầy đủ",
+			"resize": "Kéo giãn khung chia"
+		},
+		"flash": {
+			"collapse": "Thu gọn thông báo",
+			"showAll": "Hiện cả {count} thông báo"
+		},
+		"imageViewer": {
+			"download": "Tải xuống",
+			"next": "Ảnh sau",
+			"original": "Mở ảnh gốc",
+			"previous": "Ảnh trước",
+			"reset": "Vừa khung hình (0)",
+			"zoomIn": "Phóng to (+)",
+			"zoomOut": "Thu nhỏ (−)"
+		},
+		"infogrid": {
+			"clickToCopy": "Bấm để sao chép"
+		},
+		"orderable": {
+			"hint": "Kéo để sắp xếp lại, hoặc dùng các phím mũi tên",
+			"move": "Di chuyển {name}",
+			"moved": "Đã chuyển {name} đến vị trí {position} trên {count}"
+		},
+		"pageHeader": {
+			"actions": "Các thao tác của trang",
+			"info": "Thông tin"
+		},
+		"refresh": {
+			"autoRefresh": "Tự làm mới: {label}",
+			"autoRefreshInterval": "Chu kỳ tự làm mới",
+			"lastUpdated": "Cập nhật lần cuối",
+			"m1": "1 phút",
+			"m15": "15 phút",
+			"m5": "5 phút",
+			"off": "Tắt",
+			"refreshNow": "Làm mới ngay",
+			"s10": "10 giây",
+			"s5": "5 giây"
+		},
+		"resourceId": {
+			"copiedMany": "Đã sao chép {count} mã tài nguyên",
+			"copiedOne": "Đã sao chép {id}",
+			"copy": "Sao chép mã tài nguyên",
+			"copyFailed": "Trình duyệt không cho phép sao chép vào bộ nhớ tạm.",
+			"copyMany": "Sao chép {count} mã tài nguyên",
+			"label": "Mã tài nguyên",
+			"pickFirst": "Hãy chọn một dòng trước"
+		},
+		"shell": {
+			"collapse": "Thu gọn",
+			"expand": "Mở rộng"
+		},
+		"splitBtn": {
+			"moreOptions": "{label}: thêm tùy chọn"
+		},
+		"status": {
+			"auto-restarting": "Đang tự khởi động lại",
+			"cancelled": "Đã hủy",
+			"deleting": "Đang xóa",
+			"error": "Lỗi",
+			"external": "Bên ngoài",
+			"failed": "Thất bại",
+			"failure": "Thất bại",
+			"in-progress": "Đang chạy",
+			"incompatible": "Không tương thích",
+			"info": "Thông tin",
+			"loading": "Đang tải",
+			"ok": "Ổn",
+			"open": "Đang mở",
+			"passed": "Đạt",
+			"paused": "Tạm dừng",
+			"pending": "Đang chờ",
+			"provisioning": "Đang chuẩn bị",
+			"queued": "Đang chờ chạy",
+			"restarting": "Đang khởi động lại",
+			"running": "Đang chạy",
+			"skipped": "Bỏ qua",
+			"starting": "Đang khởi động",
+			"stopped": "Đã dừng",
+			"stopping": "Đang dừng",
+			"success": "Thành công",
+			"superseded": "Đã được thay thế",
+			"unknown": "Không rõ",
+			"warning": "Cảnh báo"
+		},
+		"table": {
+			"clearFilters": "Xóa tìm kiếm và bộ lọc",
+			"columnPreferences": "Tùy chỉnh cột",
+			"columnsHint": "Tùy chỉnh cột nào hiện và thứ tự của chúng.",
+			"compact": "Chế độ gọn",
+			"compactHint": "Chọn để thu hẹp khoảng cách hàng và hiện được nhiều hàng hơn",
+			"emptyTitle": "Không có tài nguyên nào để hiển thị",
+			"expandRow": "Hiện chi tiết",
+			"itemCount": "{count} mục",
+			"nextPage": "Trang sau",
+			"noMatch": "Không có {noun} nào khớp với tìm kiếm",
+			"noMatchText": "Không có gì khớp với tìm kiếm và bộ lọc hiện tại.",
+			"preferences": "Tùy chỉnh",
+			"previousPage": "Trang trước",
+			"range": "{from}-{to} trên {count}",
+			"selectAll": "Chọn tất cả tài nguyên",
+			"selectPageSize": "Chọn cỡ trang",
+			"showColumn": "Hiện {name}",
+			"stickFirstHint": "Giữ các cột đầu luôn hiện khi cuộn ngang bảng.",
+			"stickFirstTitle": "Ghim cột đầu",
+			"stickLastHint": "Giữ cột cuối luôn hiện khi cuộn ngang bảng.",
+			"stickLastTitle": "Ghim cột cuối",
+			"stickyFirst": "Cột đầu tiên",
+			"stickyFirstTwo": "Hai cột đầu",
+			"stickyLast": "Cột cuối",
+			"stickyNone": "Không",
+			"striped": "Hàng kẻ sọc",
+			"stripedHint": "Chọn để thêm các hàng tô nền xen kẽ",
+			"wrapLines": "Xuống dòng",
+			"wrapLinesHint": "Chọn để thấy toàn bộ nội dung và tự xuống dòng"
+		},
+		"wizard": {
+			"previous": "Quay lại",
+			"stepNumber": "Bước {number}"
+		},
+		"wizardModal": {
+			"back": "Quay lại",
+			"next": "Tiếp tục"
+		}
+	}
+}
