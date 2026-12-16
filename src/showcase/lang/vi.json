@@ -1,0 +1,47 @@
+{
+	"showcase": {
+		"title": "luna-ui-kit",
+		"navTitle": "Thành phần",
+		"sections": {
+			"scenes": "Cảnh"
+		},
+		"scene": {
+			"buttons": "Nút bấm",
+			"inputs": "Ô nhập",
+			"menus": "Menu",
+			"dialogs": "Hộp thoại",
+			"layout": "Bố cục",
+			"tables": "Bảng",
+			"status": "Trạng thái",
+			"messages": "Thông báo",
+			"charts": "Biểu đồ",
+			"shell": "Khung",
+			"i18n": "Ngôn ngữ"
+		},
+		"runner": {
+			"play": "Chạy cảnh",
+			"playAll": "Chạy tất cả",
+			"step": "Chạy nhóm",
+			"reset": "Đặt lại",
+			"autoplay": "Chạy khi mở",
+			"delay": "Độ trễ mỗi bước",
+			"steps": "Các bước",
+			"groups": "Các nhóm",
+			"broken": "Không tải được phần demo này: {message}",
+			"counts": "{passed} đạt · {failed} trượt · {skipped} bỏ qua · {errored} lỗi · {broken} hỏng",
+			"status": {
+				"ready": "Chưa chạy",
+				"running": "Đang chạy",
+				"passed": "Đạt",
+				"failed": "Trượt",
+				"skipped": "Bỏ qua",
+				"errored": "Lỗi",
+				"broken": "Hỏng"
+			}
+		},
+		"footer": "luna-ui-kit {version}",
+		"demo": {
+			"greeting": "Xin chào, {name}"
+		}
+	}
+}
