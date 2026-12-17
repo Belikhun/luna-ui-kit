@@ -10,7 +10,9 @@
 	 *
 	 * `ticks` draws a scale under the track, one tick per step while they fit
 	 * and a coarser scale on real step boundaries when they do not, so a stepped
-	 * setting looks stepped. `ends` labels the two ends of that scale.
+	 * setting looks stepped. The two end marks are longer, and the marks the
+	 * value has reached take the fill's colour. `ends` labels the two ends of
+	 * that scale, each label starting or ending on its end mark.
 	 */
 	let {
 		value = $bindable(0),
@@ -64,31 +66,45 @@
 	const steps = $derived(step > 0 ? Math.round((max - min) / step) : 0);
 
 	/**
-	 * How many intervals to tick. A range with more steps than the track can show
-	 * gets a coarser scale rather than none: a divisor of the step count keeps the
-	 * ticks on real step boundaries, and with no usable divisor (a prime count)
-	 * an even split still reads as a scale.
+	 * Where the marks go, as fractions of the track. Every mark is a real stop
+	 * the thumb can land on: every step when they fit, else every k-th step,
+	 * preferring a k that divides the range so the marks come out even. When
+	 * none does (a prime count) the last stride is shorter, and a mark that
+	 * would crowd the maximum is dropped rather than drawn half a gap from it.
 	 */
-	const tickCount = $derived.by(() => {
+	const tickStops = $derived.by((): number[] => {
 		// nothing is drawn until the rail is measured: a first paint at another
 		// density, corrected a frame later, is worse than a frame without ticks
 		if (!ticks || steps <= 1 || railWidth === 0) {
-			return 0;
+			return [];
 		}
 
-		const room = Math.max(2, Math.floor((railWidth - THUMB) / MIN_TICK_GAP));
+		const room = Math.min(MAX_TICKS, Math.max(2, Math.floor((railWidth - THUMB) / MIN_TICK_GAP)));
+		let stride = Math.ceil(steps / room);
 
-		if (steps <= room) {
-			return steps;
-		}
+		for (let candidate = stride; candidate <= stride * 2 && candidate < steps; candidate += 1) {
+			if (steps % candidate === 0) {
+				stride = candidate;
 
-		for (let count = Math.min(room, MAX_TICKS); count >= 4; count -= 1) {
-			if (steps % count === 0) {
-				return count;
+				break;
 			}
 		}
 
-		return Math.min(room, 10);
+		const stops: number[] = [];
+
+		for (let at = 0; at < steps; at += stride) {
+			stops.push(at);
+		}
+
+		const lastInner = stops.at(-1) ?? 0;
+
+		if (lastInner > 0 && steps - lastInner <= stride / 2) {
+			stops.pop();
+		}
+
+		stops.push(steps);
+
+		return stops.map((at) => at / steps);
 	});
 
 	function input(event: Event): void {
@@ -116,10 +132,15 @@
 				style:--pct="{percent}%"
 				oninput={input}
 			/>
-			{#if tickCount > 0}
-				<!-- a repeating gradient: forty tick elements per slider would be forty
-				     nodes for something purely decorative -->
-				<span class="ticks" style:background-size="calc(100% / {tickCount}) 100%"></span>
+			{#if tickStops.length > 0}
+				<!-- one mark per stop, each placed by its own percentage: a repeating
+				     background tile is rounded to whole pixels, and that error adds up
+				     along the track until the marks drift off the thumb's stops -->
+				<span class="ticks" aria-hidden="true">
+					{#each tickStops as stop (stop)}
+						<span class:end={stop === 0 || stop === 1} class:on={stop * 100 <= percent} style:left="{stop * 100}%"></span>
+					{/each}
+				</span>
 			{/if}
 		</span>
 		{#if ends}
@@ -130,7 +151,13 @@
 		{/if}
 	</span>
 	{#if showValue}
-		<span class="val">{format(value)}</span>
+		<!-- the readout is as wide as its widest value, so the track beside it
+		     keeps its length (and its ends their place) as the value changes -->
+		<span class="val">
+			<span>{format(value)}</span>
+			<span class="sizer" aria-hidden="true">{format(min)}</span>
+			<span class="sizer" aria-hidden="true">{format(max)}</span>
+		</span>
 	{/if}
 </span>
 
@@ -178,10 +205,20 @@
 	}
 
 	.val {
+		display: inline-grid;
+		flex-shrink: 0;
 		min-width: 4rem;
 		color: var(--text-secondary);
 		font-variant-numeric: tabular-nums;
 		white-space: nowrap;
+
+		> span {
+			grid-area: 1 / 1;
+		}
+
+		.sizer {
+			visibility: hidden;
+		}
 	}
 
 	.track {
@@ -195,30 +232,58 @@
 	.rail {
 		position: relative;
 		display: block;
+		// keeps the input's z-index from reaching past the slider
+		isolation: isolate;
 
+		// room for the end marks, which reach 0.25rem below the input's box
 		.scaled & {
-			padding-bottom: 0.375rem;
+			padding-bottom: 0.25rem;
 		}
 	}
 
 	// inset by half a thumb at each end, so the scale spans the thumb's own travel
-	// rather than the input's full width
+	// rather than the input's full width. The marks hang 0.125rem under the
+	// track line (which ends 0.625rem down the input), not under the thumb's
+	// box: a scale that touches its track reads as a ruler, one that floats
+	// below it reads as a row of dots
 	.ticks {
 		position: absolute;
+		top: 0.75rem;
 		left: 0.5rem;
 		right: 0.5rem;
-		bottom: 0;
-		height: 0.25rem;
-		background-image: linear-gradient(to right, var(--border) 0 var(--hairline), transparent var(--hairline));
-		background-repeat: repeat-x;
+		height: 0.5rem;
 		pointer-events: none;
+
+		> span {
+			position: absolute;
+			top: 0;
+			width: var(--hairline);
+			height: 0.25rem;
+			background: var(--border-input);
+			transform: translateX(-50%);
+
+			// the two labelled stops: twice the length, in the labels' own colour
+			&.end {
+				height: 0.5rem;
+				background: var(--text-secondary);
+			}
+
+			// the scale fills with the track. After `.end`, so a reached end
+			// mark is filled too
+			&.on {
+				background: var(--link);
+			}
+		}
 	}
 
-	// the ends label the scale; ticks alone say "it steps" but not between what
+	// the ends label the scale; ticks alone say "it steps" but not between what.
+	// Inset like the ticks, so each label starts or ends on its end mark
 	.ends {
 		display: flex;
 		justify-content: space-between;
 		gap: 0.5rem;
+		margin-top: 0.25rem;
+		padding: 0 0.5rem;
 		font-size: 0.75rem;
 		line-height: 1;
 		color: var(--text-secondary);
@@ -227,6 +292,9 @@
 	}
 
 	input {
+		// above the tick row, so the thumb covers the mark it stands on
+		position: relative;
+		z-index: 1;
 		appearance: none;
 		display: block;
 		width: 100%;

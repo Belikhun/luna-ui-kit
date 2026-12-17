@@ -71,7 +71,7 @@ export default defineScene({
 						slider.focus();
 						await ctx.press('ArrowRight');
 						ctx.assertEqual('stepped', ctx.state.level, 600);
-						ctx.assertEqual('shown', ctx.find('[data-part="slider"] .val').textContent, '600 ms');
+						ctx.assertEqual('shown', ctx.find('[data-part="slider"] .val span:not(.sizer)').textContent, '600 ms');
 						ctx.assertEqual('read out', slider.getAttribute('aria-valuetext'), '600 ms');
 					}
 				},
