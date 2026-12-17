@@ -23,6 +23,7 @@ bun run build                   # the showcase into build/ (the scenes run again
 bun run test:e2e                # every scene, headless Chromium
 bun run test:e2e menus dialogs  # only these scenes
 E2E_HEADED=1 bun run test:e2e   # watch it
+E2E_DELAY=500 bun run test:e2e  # pause between steps, as the showcase does (0 by default)
 bun run dev                     # the showcase at http://localhost:8420, run scenes by hand
 ```
 

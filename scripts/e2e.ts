@@ -13,7 +13,7 @@
  * request that found nothing.
  *
  * Environment: `BASE_PATH` as the build used it (empty by default),
- * `E2E_PORT` (4173), `E2E_HEADED=1` to watch.
+ * `E2E_PORT` (4173), `E2E_HEADED=1` to watch, `E2E_DELAY` (ms between steps, 0).
  */
 
 import { chromium, type Page } from 'playwright';
@@ -53,6 +53,10 @@ const RESULTS = join(ROOT, 'test-results');
 const BASE = (process.env.BASE_PATH ?? '').replace(/\/+$/, '');
 const PORT = Number(process.env.E2E_PORT ?? 4173);
 const ONLY = process.argv.slice(2);
+
+// the showcase pauses between steps so a person can follow a run; a headless
+// run has nobody watching, and the pause was most of the job's time
+const DELAY = Number(process.env.E2E_DELAY ?? 0);
 
 // Playwright's names for keys a step may send as their `KeyboardEvent.key`
 const KEY_NAMES: Record<string, string> = { ' ': 'Space' };
@@ -163,7 +167,7 @@ try {
 		});
 
 		await installDriver(page);
-		await page.goto(`${origin}/?scene=${encodeURIComponent(id)}&ci=1`);
+		await page.goto(`${origin}/?scene=${encodeURIComponent(id)}&ci=1&delay=${DELAY}`);
 		await page.waitForFunction(() => !!(window as unknown as KitWindow).__kitTests);
 
 		const report = await page.evaluate((sceneId) => (window as unknown as KitWindow).__kitTests!.run(sceneId), id);
