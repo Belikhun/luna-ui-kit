@@ -67,7 +67,8 @@
 		"langcheck": "bun run scripts/langcheck.ts",
 		"eol": "bun run scripts/eol.ts",
 		"test": "bun test --conditions browser tests/unit",
-		"test:e2e": "bun run scripts/e2e.ts"
+		"test:e2e": "bun run scripts/e2e.ts",
+		"test:passive": "bun run scripts/passive-check.ts"
 	},
 	"devDependencies": {
 		"@happy-dom/global-registrator": "^20.0.0",

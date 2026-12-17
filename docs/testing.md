@@ -110,3 +110,7 @@ Every scene also shows its components in Vietnamese once the i18n scene has swit
 - Wait with `ctx.tick()`; use `ctx.wait(ms)` only for a timer the component owns.
 - Find elements with `ctx.find` and `ctx.findAll`: they look in the stage first, then the page (menus and dialogs portal out). Mark stage parts with `data-part`.
 - A stage that throws marks its group broken; an error logged while a step runs marks it errored.
+
+## Refresh in the consoles
+
+The scenes cannot see how an app reloads its own data, so the refresh rules (GUIDELINES R5, R6, R11 to R16) are checked against each running console with `bun run test:passive` (GUIDELINES section 23). It fails a screen whose timed refresh removes elements, shifts the layout, moves a scroll, closes an expanded part, or drops text typed into a field or its focus.

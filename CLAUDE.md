@@ -23,6 +23,7 @@ bun run langcheck      # language keys against the code
 bun run test           # unit tests (happy-dom)
 bun run build          # the showcase into build/
 bun run test:e2e       # every scene headless against build/
+bun run test:passive   # an app's refresh rules (GUIDELINES R5 to R16) against its running console
 bun run package        # dist/ + publint
 bun run eol            # line endings
 ```

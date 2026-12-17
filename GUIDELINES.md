@@ -158,11 +158,33 @@ const rowActions = (row: Item): ContextMenuItem[] => itemActions(selected.has(ro
   - move the reader: selection, page, sort, filters, scroll position, focus, an open menu, tooltip, dropdown or side panel all survive it.
 
   Only the first load shows placeholders; a reload the reader asked for (`passive: false`) may spin the Refresh button, nothing more. The kit holds its half: `DataTable` and `ResourceTable` draw ghost rows only when they have no rows, `StatTile` keeps its value, `ChartPanel` keeps its last settled view (dimmed) through a `'loading'`, and `RefreshControl` keeps its button still and skips a tick while the last one runs or the tab is hidden. Why: a page that redraws itself every few seconds flickers, and throws away the row the reader selected, the menu they opened and the place they scrolled to.
-- **R6. A reload keeps the reader's place**: selection, page, sort, filters, the open tab and the open side panel survive it.
+- **R6. A reload keeps the reader's place**, passive or not: selection, page, sort, filters, the open tab, the open side panel, expanded rows and tree nodes, a `<details>` that was opened, an editor's text and cursor, and the scroll of every scrolling area survive it. Only a verb the reader chose (a new filter, "Discard changes", leaving the screen) resets any of these.
 - **R7. Auto-refresh is the reader's choice**, remembered per `storageKey`. A screen never forces an interval.
 - **R8. After a verb, reload once**, then report. Do not patch rows by hand and leave the stamp stale.
 - **R9. A live stream shows its state** as a `StatusBadge` in the header's `extra` (running, paused, error), and batches its updates to one paint per frame.
 - **R10. Long work reports progress in the Flashbar** (F8 to F11).
+- **R11. Hard rule: a refresh never overwrites what the reader typed.** A form seeded from server data keeps two copies: the baseline it was seeded from and the fields the reader edits. A reload, passive or not, moves the baseline; a field takes the new server value only while it still equals the old baseline. Fields the reader changed stay as typed until they save or choose "Discard changes". The rest of the screen refreshes as usual around the form.
+
+```ts
+async function load(): Promise<void> {
+	const next = await api<Settings>('/settings');
+
+	for (const key of Object.keys(next) as Array<keyof Settings>) {
+		if (!baseline || form[key] === baseline[key]) {
+			form[key] = next[key];
+		}
+	}
+
+	baseline = next;
+	lastUpdated = Date.now();
+}
+```
+
+- **R12. Hard rule: a reload resumes, it never restarts.** A screen fed by a stream, a log, a terminal or a paged feed does not call its first-load path (`reset()`, `lines = []`, a fresh connection from the start) to refresh. A stream that is connected is already current: the refresh only stamps `lastUpdated`. A dropped stream reconnects after the last event it saw. Lines on screen, the open job and steps, the follow-the-tail choice and the scroll stay.
+- **R13. One load path, first load outside it.** A screen has one `load(reason?)` that fetches and writes into the state already drawn. What only the first load may do (show the spinner, set `loaded = false`, clear rows, pick a default selection or tab, scroll to the top, focus a field) lives in `onMount` or behind "nothing loaded yet", never in `load`. A refresh never calls `goto`, `invalidateAll` or `invalidate`: they rerun the route's `load` and replace `data`, and every `$state` seeded from `data` silently resets.
+- **R14. Fetched records are new objects each time; hold ids, not objects.** `{#each}` over fetched records is keyed by the record's id (never the record itself, never left unkeyed when rows can be reordered, added or removed). Selection, the open record, expanded rows and the hovered row are stored as ids and looked up in the fresh data; a `$state` holding the old object shows stale values and loses its place on the next load. Reassign only what changed: a list whose ids and values are unchanged is not replaced.
+- **R15. Nothing moves unless its data did.** A refresh never changes an element's size or position on its own: counters, sizes and durations use tabular figures (`font-variant-numeric: tabular-nums`) and a width that fits their usual range; a part that appears only after the first load reserves its place or appears with that load and stays; no badge, column, hint or button is shown or hidden by `loading`. A dialog, menu, dropdown or popover open over the screen stays open and keeps its contents through a refresh.
+- **R16. Every screen with a `RefreshControl` passes the passive check** before it ships, at the 5 second interval, scrolled, with a field typed into: `bun run scripts/passive-check.ts` in the kit, run against the app (section 23). A failure is a bug in the screen, not in the check: fix the screen, or name a live region with `--allow` (a log tail, a terminal) and say why in the commit.
 
 ## 9. Loading, empty and error states
 
@@ -432,6 +454,7 @@ None of these is a reason to hand-roll in an app.
 - [ ] Every verb ends in a flash; bulk verbs in one (F2, A8)
 - [ ] Long tasks run as a Flashbar card with progress that settles to success or error (F8 to F10)
 - [ ] `RefreshControl` with `lastUpdated` and `storageKey`; a reload keeps data, selection and place (R1, R5, R6)
+- [ ] Refresh keeps typed fields, resumes streams, holds ids, moves nothing; the passive check passes (R11 to R16)
 - [ ] Loading, empty, no-match and failed states are the components' own (E1 to E5)
 - [ ] Moments through `DateTime`; numbers in the UI language; no value is the no-value mark (DT1, DT5, E7)
 - [ ] State is a `StatusBadge` with a known state word (ST1)
@@ -441,3 +464,28 @@ None of these is a reason to hand-roll in an app.
 - [ ] `tableId` set once and never changed (T3, X5)
 - [ ] Every string is a key in both languages, plainly worded (W1, W4, X6)
 - [ ] Checked at 1440, 1920 and 390, and from the keyboard (G6, K1)
+
+## 23. The passive check
+
+`scripts/passive-check.ts` drives a running app in headless Chromium with every remembered refresh interval read as 5 seconds. For each path it lets the screen settle, scrolls the main scrolling area part way, then watches two ticks and fails the screen on any of:
+
+| Check | Rule | Fails when |
+|---|---|---|
+| removed | R5 | an element under the root is removed (a placeholder swapped in, a row, chart or panel remounted) |
+| shift | R15 | the layout shift score over the ticks passes `--max-shift` (default 0.01) |
+| scroll | R6 | a scrolling area that was scrolled is no longer where it was left |
+| expanded | R6 | an element with `aria-expanded="true"` or an open `<details>` closes |
+
+It then types into the first editable field of the screen (not a search box), watches two more ticks and fails it on:
+
+| Check | Rule | Fails when |
+|---|---|---|
+| typed | R11 | the field no longer holds what was typed |
+| focus | R6 | focus left the field |
+
+```
+bun run scripts/passive-check.ts --base http://127.0.0.1:8400 --prefix app \
+	--credentials .dev/account.credentials /console/items /console/items/one
+```
+
+`--allow <selector>` exempts a live region from the removed and shift checks; `--no-type` skips the second phase on a screen whose only field is a filter. A screen with no request during the window is reported, since it may not refresh at all.
