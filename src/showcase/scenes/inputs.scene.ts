@@ -9,6 +9,7 @@ export interface InputsState {
 	checked: boolean;
 	toggled: boolean;
 	level: number;
+	distance: number;
 	query: string;
 	entered: number;
 	view: string;
@@ -21,6 +22,7 @@ const state = (): InputsState => ({
 	checked: false,
 	toggled: false,
 	level: 500,
+	distance: 12,
 	query: '',
 	entered: 0,
 	view: 'list',
@@ -71,6 +73,17 @@ export default defineScene({
 						ctx.assertEqual('stepped', ctx.state.level, 600);
 						ctx.assertEqual('shown', ctx.find('[data-part="slider"] .val').textContent, '600 ms');
 						ctx.assertEqual('read out', slider.getAttribute('aria-valuetext'), '600 ms');
+					}
+				},
+				{
+					name: 'a scaled slider draws its ticks and labels its ends',
+					async run(ctx) {
+						const scaled = ctx.find('[data-part="slider-scale"] .slider');
+
+						ctx.assertIs('ticks drawn', scaled.querySelector('.ticks') !== null);
+						ctx.assertEqual('ends', [...scaled.querySelectorAll('.ends span')].map((end) => end.textContent).join(' to '), '3 chunks to 32 chunks');
+						ctx.assertIs('label hidden', scaled.querySelector('.lbl') === null);
+						ctx.assertEqual('still named', scaled.querySelector('input')?.getAttribute('aria-label'), 'View distance');
 					}
 				}
 			]

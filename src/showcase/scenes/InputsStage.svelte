@@ -35,6 +35,11 @@
 		<Slider label="Delay" min={100} max={5000} step={100} bind:value={state.level} format={(ms) => `${ms} ms`} />
 	</div>
 
+	<div class="row" data-part="slider-scale">
+		<Slider label="View distance" showLabel={false} min={3} max={32} bind:value={state.distance} format={(chunks) => `${chunks} chunks`} ticks ends width="24rem" />
+		<Slider label="Heap" min={512} max={16384} step={256} value={4096} format={(mb) => `${(mb / 1024).toFixed(1)} GB`} ticks ends disabled />
+	</div>
+
 	<div class="row" data-part="search">
 		<SearchInput bind:value={state.query} placeholder="Find resources" width="18rem" onenter={() => (state.entered += 1)} />
 		<SegmentedControl options={views} value={state.view} label="View" onchange={(id) => (state.view = id)} />

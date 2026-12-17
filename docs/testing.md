@@ -47,7 +47,7 @@ Unit files are under `tests/unit/`. "Scene" is `scene / group`. "Keyboard and ac
 | SplitBtn | buttons / groups | main action, caret opens its menu | menu | caret has a name, `aria-pressed` while open | default, open, disabled |
 | TriangleBackground | buttons / states | field drawn behind a primary | triangles | `aria-hidden` | colours, border style, hover |
 | Checkbox, Toggle | inputs / checks | toggle, indeterminate, disabled | | Space toggles, label names it | on, off, mixed, disabled |
-| Slider | inputs / checks | arrow keys step the value, the value shows formatted | | a native range input: arrows, Home, End, `aria-valuetext` | default, disabled, formatted value |
+| Slider | inputs / checks | arrow keys step the value, the value shows formatted | | a native range input: arrows, Home, End, `aria-valuetext` | default, disabled, formatted value, ticks and end labels, label hidden |
 | SearchInput | inputs / search | typing, clear, Enter | | Escape clears | empty, filled, focused |
 | SegmentedControl | inputs / search | choosing a segment | | arrows move | default, disabled option |
 | Select, MultiSelect | inputs / selects | open, pick, filter, nothing matches | select | `aria-haspopup="listbox"`, `aria-expanded`, `aria-selected`, Escape | closed, open, filtered, empty match, disabled, mono, long option |
