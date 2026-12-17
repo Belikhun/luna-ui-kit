@@ -119,6 +119,7 @@
 
 <div
 	class="app"
+	data-kit-shell
 	class:nav-collapsed={navCollapsed}
 	style:--shell-h="{drawerHeight}px"
 	style:--agent-w="{asideWidth}px"

@@ -10,8 +10,8 @@
 	import ScrollableContainer from './ScrollableContainer.svelte';
 
 	/**
-	 * Split panel. Docks flush to the bottom (or the right) of the content area
-	 *; outside the page's scroll box, spanning from the side nav to the window
+	 * Split panel. Docks flush to the bottom (or the right) of the content area,
+	 * outside the page's scroll box, spanning from the side nav to the window
 	 * edge; with a drag handle on the leading edge, a collapse toggle and a
 	 * dock-side toggle. While open it publishes its size as --split-bottom /
 	 * --split-right so the layout can inset the page content instead of hiding
@@ -119,6 +119,24 @@
 		dragging = true;
 	}
 
+	/**
+	 * Move the panel out of the page while it is mounted. It is declared inside
+	 * a screen, which sits in the page's ScrollableContainer, and that box puts
+	 * a transform on its content for the overscroll bounce; a transformed
+	 * ancestor pins `position: fixed` to itself, so the panel would ride along
+	 * with the page instead of docking to the window. The shell root keeps the
+	 * chrome variables (--nav-w, --agent-w, --shell-h) it reads.
+	 */
+	function portal(node: HTMLElement): { destroy: () => void } {
+		const host = node.closest<HTMLElement>('[data-kit-shell]') ?? document.body;
+
+		host.appendChild(node);
+
+		return {
+			destroy: () => node.remove()
+		};
+	}
+
 	/** Arrow keys resize the panel, matching the slider role on the handle. */
 	function onSliderKey(event: KeyboardEvent): void {
 		const grow = event.key === 'ArrowUp' || event.key === 'ArrowLeft';
@@ -136,64 +154,72 @@
 
 <svelte:window onpointermove={onPointerMove} onpointerup={() => (dragging = false)} />
 
-<aside class="dp {location}" class:dragging class:collapsed style:--extent={extent} bind:this={panel}>
-	<div class="handle" role="presentation" onpointerdown={startDrag}>
-		<button
-			class="slider"
-			type="button"
-			role="slider"
-			aria-label={t('kit.detail.resize')}
-			aria-valuenow={Math.round(size)}
-			aria-valuemin={MIN_SIZE}
-			aria-valuemax={MAX_SIZE}
-			onkeydown={onSliderKey}
-		>
-			<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8H14" /></svg>
-		</button>
-	</div>
-	<div class="hd">
-		<div class="ttl">
-			<h2>{title}</h2>
-			{#if subtitle}<span class="sub">{subtitle}</span>{/if}
+<!-- the placeholder stays where the screen declared the panel, so the block
+     that renders it still owns its first node; only the aside moves -->
+<div class="dp-slot">
+	<aside class="dp {location}" class:dragging class:collapsed style:--extent={extent} bind:this={panel} use:portal>
+		<div class="handle" role="presentation" onpointerdown={startDrag}>
+			<button
+				class="slider"
+				type="button"
+				role="slider"
+				aria-label={t('kit.detail.resize')}
+				aria-valuenow={Math.round(size)}
+				aria-valuemin={MIN_SIZE}
+				aria-valuemax={MAX_SIZE}
+				onkeydown={onSliderKey}
+			>
+				<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M2 8H14" /></svg>
+			</button>
 		</div>
-		<div class="acts">
-			{#if href}
-				<Btn icon="arrowUpRightFromSquare" {href}>{hrefLabel}</Btn>
-			{/if}
-			{#if actions && !collapsed}{@render actions()}{/if}
-			<button
-				type="button"
-				class="tool"
-				aria-label={location === 'bottom' ? t('kit.detail.dockRight') : t('kit.detail.dockBottom')}
-				use:tooltip={{ content: location === 'bottom' ? t('kit.detail.dockRight') : t('kit.detail.dockBottom') }}
-				onclick={() => (location = location === 'bottom' ? 'right' : 'bottom')}
-			>
-				<Icon name={location === 'bottom' ? 'sidebarFlip' : 'toggleOff'} size="1rem" />
-			</button>
-			<button
-				type="button"
-				class="tool"
-				aria-label={collapsed ? t('kit.detail.expandPanel') : t('kit.detail.collapsePanel')}
-				use:tooltip={{ content: collapsed ? t('kit.detail.expandPanel') : t('kit.detail.collapsePanel') }}
-				onclick={() => (collapsed = !collapsed)}
-			>
-				<Icon name={collapsed ? 'arrowUp' : 'arrowDown'} size="1rem" />
-			</button>
-			{#if onclose}
-				<button type="button" class="tool" aria-label={t('kit.detail.closePanel')} use:tooltip={{ content: t('kit.detail.closePanel') }} onclick={onclose}>
-					<Icon name="close" size="1rem" />
+		<div class="hd">
+			<div class="ttl">
+				<h2>{title}</h2>
+				{#if subtitle}<span class="sub">{subtitle}</span>{/if}
+			</div>
+			<div class="acts">
+				{#if href}
+					<Btn icon="arrowUpRightFromSquare" {href}>{hrefLabel}</Btn>
+				{/if}
+				{#if actions && !collapsed}{@render actions()}{/if}
+				<button
+					type="button"
+					class="tool"
+					aria-label={location === 'bottom' ? t('kit.detail.dockRight') : t('kit.detail.dockBottom')}
+					use:tooltip={{ content: location === 'bottom' ? t('kit.detail.dockRight') : t('kit.detail.dockBottom') }}
+					onclick={() => (location = location === 'bottom' ? 'right' : 'bottom')}
+				>
+					<Icon name={location === 'bottom' ? 'sidebarFlip' : 'toggleOff'} size="1rem" />
 				</button>
-			{/if}
+				<button
+					type="button"
+					class="tool"
+					aria-label={collapsed ? t('kit.detail.expandPanel') : t('kit.detail.collapsePanel')}
+					use:tooltip={{ content: collapsed ? t('kit.detail.expandPanel') : t('kit.detail.collapsePanel') }}
+					onclick={() => (collapsed = !collapsed)}
+				>
+					<Icon name={collapsed ? 'arrowUp' : 'arrowDown'} size="1rem" />
+				</button>
+				{#if onclose}
+					<button type="button" class="tool" aria-label={t('kit.detail.closePanel')} use:tooltip={{ content: t('kit.detail.closePanel') }} onclick={onclose}>
+						<Icon name="close" size="1rem" />
+					</button>
+				{/if}
+			</div>
 		</div>
-	</div>
-	{#if !collapsed}
-		<ScrollableContainer class="dp-body">
-			<div class="bd">{@render children()}</div>
-		</ScrollableContainer>
-	{/if}
-</aside>
+		{#if !collapsed}
+			<ScrollableContainer class="dp-body">
+				<div class="bd">{@render children()}</div>
+			</ScrollableContainer>
+		{/if}
+	</aside>
+</div>
 
 <style lang="scss">
+	.dp-slot {
+		display: contents;
+	}
+
 	.dp {
 		position: fixed;
 		z-index: var(--z-split-panel);
