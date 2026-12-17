@@ -6,6 +6,7 @@
 
 	import { t } from '../i18n.svelte';
 
+	import AnimatedNumber from './AnimatedNumber.svelte';
 	import { fmtValue, type Series, type SeriesUnit } from './chart';
 	import Icon from './Icon.svelte';
 	import InfoPopover from './InfoPopover.svelte';
@@ -21,6 +22,8 @@
 	 * hairlines), with its own label. `inline` sits inside an `OverviewCell`,
 	 * which already carries the label, so it draws only the figure and what
 	 * follows it.
+	 *
+	 * The figure rolls to a new value on a refresh (`AnimatedNumber`).
 	 *
 	 * The change's colour says whether its direction is good for this figure and
 	 * an arrow says the direction, so colour never carries it alone. A figure
@@ -67,13 +70,8 @@
 		strip?: Snippet;
 	} = $props();
 
-	const shown = $derived(
-		value === null
-			? '–'
-			: formatValue
-				? formatValue(value)
-				: fmtValue(value, unit)
-	);
+	// every step of a roll is written the way the final value is
+	const write = $derived((shown: number) => (formatValue ? formatValue(shown) : fmtValue(shown, unit)));
 
 	const change = $derived(value === null || !delta ? null : statDelta(delta));
 
@@ -107,7 +105,7 @@
 				{#if tone !== 'default' && value !== null}
 					<Icon name="triangleExclamation" />
 				{/if}
-				{shown}
+				<AnimatedNumber {value} format={write} />
 			</span>
 		{/if}
 

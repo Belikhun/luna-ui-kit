@@ -77,6 +77,7 @@ Unit files are under `tests/unit/`. "Scene" is `scene / group`. "Keyboard and ac
 | TimeSeriesChart, StackedBars, SeriesTable | charts / panels | plot drawn, legend hides a series, table view | chart | legend entries `aria-pressed`, table view for screen readers | one series, many, threshold, empty |
 | ChartPanel | charts / panels | error with retry | | | ready, loading, empty, error, denied |
 | StatGrid, StatTile, MiniBars, MiniSpark | charts / figures | tiles, loading tile, sparks | stattile | loading tile `aria-busy` | delta good, bad, neutral; loading |
+| AnimatedNumber | charts / figures | a changed figure rolls and settles | animatednumber | the value read once, not each step | whole counts stay whole; easing ends |
 | RankedList, DistributionBar, CalendarGraph | charts / lists | expand, select a row, slices, day cells | ranked, calendargraph | ranked rows are buttons when selectable, cells `role="img"` with a label | empty, long mono path |
 | ConsoleShell, SideNav, Crumbs | shell / sidenav, crumbs, frame | current page, collapse keeps every icon, tooltip names a folded item, remembered state, trail | nav, sidenav, crumbs | collapsed items are links with `aria-label` and the kit tooltip, no `title`; toggle `aria-expanded`; crumbs `aria-current` | expanded, collapsed, soon tag |
 

@@ -39,7 +39,7 @@
 
 <div class="stage">
 	<StatGrid title="Overview">
-		<StatTile label="Requests" value={1820} unit="count" delta={{ value: 12, unit: 'percent', good: 'up' }} spark={requests} />
+		<StatTile label="Requests" value={state.requests} unit="count" delta={{ value: 12, unit: 'percent', good: 'up' }} spark={requests} />
 		<StatTile label="Error rate" value={2.4} unit="percent" delta={{ value: 0.6, unit: 'points', good: 'down' }} tone="warning" />
 		<StatTile label="Disk" value={71} unit="percent" progress={71} />
 		<StatTile label="Latency" value={null} unit="ms" loading />

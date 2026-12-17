@@ -9,15 +9,17 @@ import ChartsStage from './ChartsStage.svelte';
 export interface ChartsState {
 	status: 'ready' | 'loading' | 'empty' | 'error' | 'denied';
 	selected: string | null;
+	/** The figure the first tile shows; a step changes it to watch it roll */
+	requests: number;
 }
 
-const state = (): ChartsState => ({ status: 'ready', selected: null });
+const state = (): ChartsState => ({ status: 'ready', selected: null, requests: 1820 });
 
 export default defineScene({
 	id: 'charts',
 	name: 'showcase.scene.charts',
 	icon: 'chartLine',
-	covers: ['TimeSeriesChart', 'ChartPanel', 'StackedBars', 'MiniBars', 'MiniSpark', 'StatGrid', 'StatTile', 'SeriesTable', 'RankedList', 'DistributionBar', 'CalendarGraph'],
+	covers: ['TimeSeriesChart', 'ChartPanel', 'StackedBars', 'MiniBars', 'MiniSpark', 'StatGrid', 'StatTile', 'AnimatedNumber', 'SeriesTable', 'RankedList', 'DistributionBar', 'CalendarGraph'],
 	groups: [
 		defineGroup({
 			id: 'figures',
@@ -30,6 +32,29 @@ export default defineScene({
 					run(ctx) {
 						ctx.assertEqual('tiles', ctx.findAll('.stat-tile').length, 4);
 						ctx.assertNotNull('loading', ctx.find('.stat-tile .value.none[aria-busy="true"]'));
+					}
+				},
+				{
+					name: 'a changed figure rolls to its new value',
+					async run(ctx) {
+						const figure = () => ctx.find('.stat-tile .value .animated-number [aria-hidden="true"]').textContent;
+
+						const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+						ctx.state.requests = 2400;
+
+						// reduced motion lands at once; otherwise the figure is still on its way
+						if (still) {
+							await ctx.tick();
+							ctx.assertEqual('jumps', figure(), '2,400');
+						} else {
+							await ctx.wait(120);
+							ctx.assertIs('mid-roll', figure() !== '2,400');
+						}
+
+						ctx.assertEqual('read value', ctx.find('.stat-tile .value .final').textContent, '2,400');
+						await ctx.wait(1100);
+						ctx.assertEqual('settled', figure(), '2,400');
 					}
 				},
 				{
